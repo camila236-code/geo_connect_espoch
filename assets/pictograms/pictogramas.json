@@ -1,0 +1,55 @@
+[
+  { "id": "p01", "etiqueta": "Hola", "categoria": "saludos", "asset": "assets/pictograms/hola.png", "color": "#2196F3" },
+  { "id": "p02", "etiqueta": "Gracias", "categoria": "saludos", "asset": "assets/pictograms/gracias.png", "color": "#4CAF50" },
+  { "id": "p03", "etiqueta": "Por favor", "categoria": "cortesia", "asset": "assets/pictograms/por_favor.png", "color": "#66BB6A" },
+  { "id": "p04", "etiqueta": "Buenos días", "categoria": "saludos", "asset": "assets/pictograms/buenos_dias.png", "color": "#FFB300" },
+  { "id": "p05", "etiqueta": "Buenas tardes", "categoria": "saludos", "asset": "assets/pictograms/buenas_tardes.png", "color": "#FB8C00" },
+  { "id": "p06", "etiqueta": "Adiós", "categoria": "saludos", "asset": "assets/pictograms/adios.png", "color": "#7E57C2" },
+  { "id": "p07", "etiqueta": "Perdón", "categoria": "cortesia", "asset": "assets/pictograms/perdon.png", "color": "#AB47BC" },
+
+  { "id": "p08", "etiqueta": "Sí", "categoria": "respuestas", "asset": "assets/pictograms/si.png", "color": "#8BC34A" },
+  { "id": "p09", "etiqueta": "No", "categoria": "respuestas", "asset": "assets/pictograms/no.png", "color": "#E91E63" },
+  { "id": "p10", "etiqueta": "Tal vez", "categoria": "respuestas", "asset": "assets/pictograms/tal_vez.png", "color": "#FFA726" },
+  { "id": "p11", "etiqueta": "Bien", "categoria": "estados", "asset": "assets/pictograms/bien.png", "color": "#43A047" },
+  { "id": "p12", "etiqueta": "Mal", "categoria": "estados", "asset": "assets/pictograms/mal.png", "color": "#E53935" },
+
+  { "id": "p13", "etiqueta": "No entiendo", "categoria": "comunicacion", "asset": "assets/pictograms/no_entiendo.png", "color": "#5C6BC0" },
+  { "id": "p14", "etiqueta": "Repite, por favor", "categoria": "comunicacion", "asset": "assets/pictograms/repite.png", "color": "#3F51B5" },
+  { "id": "p15", "etiqueta": "Más despacio", "categoria": "comunicacion", "asset": "assets/pictograms/mas_despacio.png", "color": "#3949AB" },
+  { "id": "p16", "etiqueta": "¿Dónde está?", "categoria": "preguntas", "asset": "assets/pictograms/donde_esta.png", "color": "#00897B" },
+  { "id": "p17", "etiqueta": "Espera", "categoria": "acciones", "asset": "assets/pictograms/espera.png", "color": "#FDD835" },
+
+  { "id": "p18", "etiqueta": "Agua", "categoria": "necesidades", "asset": "assets/pictograms/agua.png", "color": "#00BCD4" },
+  { "id": "p19", "etiqueta": "Comida", "categoria": "necesidades", "asset": "assets/pictograms/comida.png", "color": "#FF9800" },
+  { "id": "p20", "etiqueta": "Baño", "categoria": "necesidades", "asset": "assets/pictograms/bano.png", "color": "#9C27B0" },
+  { "id": "p21", "etiqueta": "Medicina", "categoria": "salud", "asset": "assets/pictograms/medicina.png", "color": "#26A69A" },
+  { "id": "p22", "etiqueta": "Dolor", "categoria": "salud", "asset": "assets/pictograms/dolor.png", "color": "#FF5722" },
+  { "id": "p23", "etiqueta": "Enfermería", "categoria": "salud", "asset": "assets/pictograms/enfermeria.png", "color": "#EF5350" },
+
+  { "id": "p24", "etiqueta": "Ayuda", "categoria": "emergencia", "asset": "assets/pictograms/ayuda.png", "color": "#F44336" },
+  { "id": "p25", "etiqueta": "Emergencia", "categoria": "emergencia", "asset": "assets/pictograms/emergencia.png", "color": "#D32F2F" },
+  { "id": "p26", "etiqueta": "Llamar", "categoria": "emergencia", "asset": "assets/pictograms/llamar.png", "color": "#C62828" },
+  { "id": "p27", "etiqueta": "Seguridad", "categoria": "emergencia", "asset": "assets/pictograms/seguridad.png", "color": "#B71C1C" },
+
+  { "id": "p28", "etiqueta": "Clase", "categoria": "campus", "asset": "assets/pictograms/clase.png", "color": "#3F51B5" },
+  { "id": "p29", "etiqueta": "Biblioteca", "categoria": "campus", "asset": "assets/pictograms/biblioteca.png", "color": "#009688" },
+  { "id": "p30", "etiqueta": "Laboratorio", "categoria": "campus", "asset": "assets/pictograms/laboratorio.png", "color": "#795548" },
+  { "id": "p31", "etiqueta": "Comedor", "categoria": "campus", "asset": "assets/pictograms/comedor.png", "color": "#FF7043" },
+  { "id": "p32", "etiqueta": "Administración", "categoria": "campus", "asset": "assets/pictograms/administracion.png", "color": "#546E7A" },
+  { "id": "p33", "etiqueta": "Rectorado", "categoria": "campus", "asset": "assets/pictograms/rectorado.png", "color": "#455A64" },
+  { "id": "p34", "etiqueta": "Aulas", "categoria": "campus", "asset": "assets/pictograms/aulas.png", "color": "#5E35B1" },
+  { "id": "p35", "etiqueta": "Facultad de Informática y Electrónica", "categoria": "campus", "asset": "assets/pictograms/fie.png", "color": "#1E88E5" },
+  { "id": "p36", "etiqueta": "Secretaría", "categoria": "campus", "asset": "assets/pictograms/secretaria.png", "color": "#6D4C41" },
+  { "id": "p37", "etiqueta": "Entrada principal", "categoria": "campus", "asset": "assets/pictograms/entrada.png", "color": "#00838F" },
+
+  { "id": "p38", "etiqueta": "Silla de ruedas", "categoria": "accesibilidad", "asset": "assets/pictograms/silla_ruedas.png", "color": "#1565C0" },
+  { "id": "p39", "etiqueta": "Rampa", "categoria": "accesibilidad", "asset": "assets/pictograms/rampa.png", "color": "#0277BD" },
+  { "id": "p40", "etiqueta": "Ascensor", "categoria": "accesibilidad", "asset": "assets/pictograms/ascensor.png", "color": "#0288D1" },
+  { "id": "p41", "etiqueta": "Baño accesible", "categoria": "accesibilidad", "asset": "assets/pictograms/bano_accesible.png", "color": "#00838F" },
+
+  { "id": "p42", "etiqueta": "Paradero de bus", "categoria": "transporte", "asset": "assets/pictograms/paradero.png", "color": "#F9A825" },
+  { "id": "p43", "etiqueta": "Estacionamiento", "categoria": "transporte", "asset": "assets/pictograms/estacionamiento.png", "color": "#6D4C41" },
+
+  { "id": "p44", "etiqueta": "Profesor", "categoria": "personas", "asset": "assets/pictograms/profesor.png", "color": "#3949AB" },
+  { "id": "p45", "etiqueta": "Compañero", "categoria": "personas", "asset": "assets/pictograms/companero.png", "color": "#5C6BC0" }
+]
