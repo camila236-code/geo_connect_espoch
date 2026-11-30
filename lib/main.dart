@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:geo_connect_espoch/modules/alerts/alerts_page.dart';
 import 'package:geo_connect_espoch/modules/geo/geo_page.dart';
 import 'package:geo_connect_espoch/modules/settings/settings_page.dart';
@@ -7,7 +8,13 @@ import 'package:geo_connect_espoch/widgets/home_menu.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await Firebase.initializeApp();
+  } catch (_) {
+    // Firebase aún no está configurado; los demás módulos siguen funcionando.
+  }
   runApp(const GeoConnectApp());
 }
 
