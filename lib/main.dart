@@ -1,5 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:geo_connect_espoch/modules/alerts/alerts_page.dart';
+import 'package:geo_connect_espoch/modules/geo/aula_detalle_page.dart';
+import 'package:geo_connect_espoch/modules/geo/edificio_page.dart';
 import 'package:geo_connect_espoch/modules/geo/geo_page.dart';
 import 'package:geo_connect_espoch/modules/settings/settings_page.dart';
 import 'package:geo_connect_espoch/modules/talkboard/talkboard_page.dart';
@@ -25,6 +27,20 @@ final GoRouter _router = GoRouter(
     GoRoute(path: '/talkboard', builder: (context, state) => const TalkBoardPage()),
     GoRoute(path: '/voice', builder: (context, state) => const VoicePage()),
     GoRoute(path: '/map', builder: (context, state) => const GeoPage()),
+    GoRoute(
+      path: '/edificio/:id',
+      builder: (context, state) =>
+          EdificioPage(edificioId: state.pathParameters['id']!),
+      routes: [
+        GoRoute(
+          path: 'aula/:aulaId',
+          builder: (context, state) => AulaDetallePage(
+            edificioId: state.pathParameters['id']!,
+            aulaId: state.pathParameters['aulaId']!,
+          ),
+        ),
+      ],
+    ),
     GoRoute(path: '/help', builder: (context, state) => const AlertsPage()),
     GoRoute(path: '/settings', builder: (context, state) => const SettingsPage()),
   ],

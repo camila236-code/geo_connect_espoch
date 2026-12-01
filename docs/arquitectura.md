@@ -68,6 +68,7 @@ flowchart TB
 | HU-02 | Como persona con dificultad para hablar, quiero seleccionar pictogramas y formar una frase, para comunicarme. | Cuadrícula de pictogramas, frase acumulada, botón “Reproducir” con TTS. | Alta | Cami/Gaby |
 | HU-03 | Como usuario, quiero dictar y ver mi voz convertida en texto, para redactar sin escribir. | Permiso `RECORD_AUDIO`, transcripción en español, campo editable. | Alta | Gaby |
 | HU-04 | Como estudiante, quiero buscar un edificio en el mapa, para saber dónde está y cómo llegar. | Marcadores OSM, ficha con descripción/coordenadas, ruta peatonal verificada. | Alta | Anónimo |
+| HU-04b | Como estudiante, quiero saber cómo llegar a un aula dentro del edificio, para no perderme ni depender de preguntar. | Elegir aula, pasos numerados con iconos, audio TTS, plano del piso cuando exista. | Alta | Cami (por Anónimo) |
 | HU-05 | Como usuario en riesgo, quiero enviar una alerta con mi ubicación, para que un contacto autorizado me ayude. | Confirmación antes de enviar, GPS incluido, estado enviado/en cola/fallido, FCM. | Alta | Anónimo |
 | HU-06 | Como usuario sin internet, quiero ver el mapa y los lugares guardados, para orientarme igual. | Caché de tiles y datos; alerta queda en cola y se reenvía al volver la red. | Media | Anónimo |
 | HU-07 | Como administrador, quiero gestionar contactos autorizados, para decidir quién recibe alertas. | Lista de contactos, alta/baja, reglas de seguridad Firebase. | Media | Anónimo |
@@ -91,6 +92,7 @@ flowchart TB
 | GeoESPOCH | `lib/modules/geo/`, `flutter_map`, `geolocator` | `docs/geo.md` | Anónimo |
 | Solicitud de ayuda | `lib/modules/alerts/`, Firestore + FCM | `docs/firebase.md` | Anónimo |
 | Rutas accesibles | Polylíneas en `flutter_map`, datos verificados | `docs/geo.md` | Anónimo |
+| Cómo llegar a un aula | `lib/modules/geo/` (pasos + TTS + plano opcional) | `docs/geo.md` | Cami (por Anónimo) |
 | Configuración | `lib/modules/settings/`, Hive | `docs/proyecto-final.md` | Cami |
 | Wi-Fi / datos móviles | `connectivity_plus`, cola offline | `docs/firebase.md` | Anónimo |
 | Accesibilidad | `Semantics`, contraste, targets ≥48dp | `docs/qa.md` | Gaby |

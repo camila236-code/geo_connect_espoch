@@ -4,6 +4,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geo_connect_espoch/models/lugar.dart';
+import 'package:geo_connect_espoch/modules/geo/datos_aulas.dart';
 import 'package:geo_connect_espoch/modules/geo/datos_campus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
@@ -143,10 +144,11 @@ class _GeoPageState extends State<GeoPage> {
   }
 
   void _mostrarLugar(Lugar lugar) {
+    final edificio = edificioDeLugar(lugar.nombre);
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (context) => SafeArea(
+      builder: (sheetContext) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Semantics(
@@ -171,11 +173,33 @@ class _GeoPageState extends State<GeoPage> {
                 const SizedBox(height: 12),
                 Text(lugar.descripcion),
                 const SizedBox(height: 20),
-                FilledButton(
+                if (edificio != null) ...[
+                  FilledButton.icon(
+                    onPressed: () {
+                      final id = edificio.id;
+                      Navigator.of(sheetContext).pop();
+                      // Se navega en el siguiente frame para no mezclar el
+                      // cierre del panel con el empuje de la nueva pantalla.
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted) context.push('/edificio/$id');
+                      });
+                    },
+                    icon: const Icon(Icons.signpost),
+                    label: const Text('Cómo llegar a un aula'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                OutlinedButton(
                   onPressed: () {
                     _mapController.move(lugar.ubicacion, 16);
-                    Navigator.of(context).pop();
+                    Navigator.of(sheetContext).pop();
                   },
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
                   child: const Text('Centrar en el mapa'),
                 ),
               ],
