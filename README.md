@@ -1,2 +1,115 @@
-# geo_connect_espoch
-Geo Connect ESPOCH - plataforma movil de comunicacion, orientacion y asistencia inclusiva para la ESPOCH
+# Geo Connect ESPOCH
+
+Plataforma móvil de comunicación, orientación y asistencia inclusiva para la Escuela
+Superior Politécnica de Chimborazo (ESPOCH).
+
+Aplicación **Android** desarrollada en Flutter que reúne cinco módulos en una sola app:
+
+| Módulo | Para quién | Qué hace |
+|---|---|---|
+| **TalkBoard Connect** | Personas con dificultad para hablar (CAA) | Pictogramas + frase + voz sintetizada |
+| **Voz a texto** | Personas con dificultad motriz para escribir | Dictado en español, editable |
+| **GeoESPOCH** | Todos los usuarios (diseño universal) | Mapa del campus, rutas y **cómo llegar a un aula** dentro de un edificio |
+| **Alertas** | Cualquier usuario en riesgo | Solicitud de ayuda con ubicación, confirmación y cola sin red |
+| **Configuración** | Todos | Accesibilidad transversal, permisos y privacidad |
+
+## Estado del proyecto
+
+Entrega académica — **14 de diciembre de 2026**. Asignatura: Redes Inalámbricas y Móviles,
+carrera de Telemática.
+
+- `flutter analyze` sin observaciones.
+- `flutter test` en verde (16 pruebas).
+- APK debug probado en emulador Android API 34 (`GeoConnect_API_34`); capturas en [`docs/evidencia/`](docs/evidencia/) y registro en [`docs/qa.md`](docs/qa.md).
+- Firebase: el código está listo, pero falta `android/app/google-services.json`; la app
+  arranca igual y encola las alertas localmente.
+
+## Requisitos
+
+- Flutter 3.50 (Dart 3.13) o superior.
+- Android SDK con un emulador o dispositivo API 24+.
+- No se generan objetivos iOS, web ni escritorio.
+
+## Ejecutar
+
+```bash
+flutter pub get
+flutter run            # con un dispositivo/emulador conectado
+```
+
+Emulador recomendado (más liviano que API 35 en equipos de 8 GB):
+
+```bash
+flutter emulators --launch GeoConnect_API_34
+```
+
+Generar el APK de depuración:
+
+```bash
+flutter build apk --debug
+# build/app/outputs/flutter-apk/app-debug.apk
+```
+
+## Estructura
+
+```
+lib/
+  main.dart                 # rutas (go_router) y arranque de Firebase
+  models/                   # Lugar, Pictograma, Aula/Edificio/Piso/Paso
+  services/                 # TTS, alertas
+  modules/
+    talkboard/              # pictogramas y frase
+    voice/                  # dictado (voz a texto)
+    geo/                    # mapa, rutas y navegación interior
+    alerts/                 # solicitud de ayuda
+    settings/               # accesibilidad
+  widgets/                  # menú principal y componentes comunes
+assets/
+  pictograms/               # catálogo de pictogramas (JSON + PNG pendientes)
+docs/                       # documentación técnica por módulo
+test/                       # pruebas de widget y de datos
+```
+
+## Permisos Android
+
+- `INTERNET`, `ACCESS_NETWORK_STATE`
+- `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` (mapa y alertas)
+- `RECORD_AUDIO` (dictado y pictogramas con voz)
+- `POST_NOTIFICATIONS` (alertas FCM)
+
+Todos se solicitan en el momento de usar el módulo, no al abrir la app.
+
+## Pruebas
+
+```bash
+flutter analyze
+flutter test
+```
+
+## Documentación
+
+- [`docs/arquitectura.md`](docs/arquitectura.md) — arquitectura, backlog y trazabilidad.
+- [`docs/ui.md`](docs/ui.md) — navegación y modelo de pictogramas.
+- [`docs/voz-accesibilidad.md`](docs/voz-accesibilidad.md) — dictado, TTS y accesibilidad.
+- [`docs/geo.md`](docs/geo.md) — mapa, rutas y cómo llegar a un aula.
+- [`docs/firebase.md`](docs/firebase.md) — alertas, Firestore y FCM.
+- [`docs/qa.md`](docs/qa.md) — pruebas de aceptación (QA) y evidencia en [`docs/evidencia/`](docs/evidencia/).
+- [`docs/proyecto-final.md`](docs/proyecto-final.md) — documento de entrega.
+
+## Equipo
+
+- **Camila (Cami)** — arquitectura, UI, GeoESPOCH, QA e integración.
+- **Gaby** — módulo de voz y aseguramiento de calidad (no disponible en la fase final;
+  sus tareas las asume Cami).
+- **Anónimo** — módulo de alertas y Firebase (asumido por Cami por falta de contacto).
+
+## Limitaciones conocidas
+
+- Coordenadas, rutas y recorridos interiores marcados como **EJEMPLO - VALIDAR** hasta
+  verificarlos en campo.
+- Firebase sin proyecto configurado en este repositorio.
+- Planos internos: solo hay **planta baja y segundo piso** de la FIE; falta el primer piso.
+  Se muestran como referencia, sin ruta dibujada.
+- Fotos de los ingresos: pendientes; la galería muestra “Foto pendiente”.
+- Lengua de señas (LSE): **fuera de alcance**; requiere contenido grabado y validado por
+  una persona sorda o intérprete.
