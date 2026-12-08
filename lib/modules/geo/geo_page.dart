@@ -229,6 +229,11 @@ class _GeoPageState extends State<GeoPage> {
           onPressed: () => context.go('/home'),
         ),
         actions: [
+          TextButton.icon(
+            onPressed: () => context.push('/map25d'),
+            icon: const Icon(Icons.layers_outlined),
+            label: const Text('Mapa 2.5D'),
+          ),
           IconButton(
             tooltip: 'Ir a mi ubicación',
             icon: _buscandoUbicacion
