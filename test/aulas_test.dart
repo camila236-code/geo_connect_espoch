@@ -1,47 +1,145 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geo_connect_espoch/modules/geo/datos_aulas.dart';
 import 'package:geo_connect_espoch/modules/geo/edificio_page.dart';
+import 'package:geo_connect_espoch/modules/geo/facultad_page.dart';
+import 'package:geo_connect_espoch/modules/geo/ingreso_page.dart';
+import 'package:geo_connect_espoch/modules/geo/planos_fie_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  test('Cada aula tiene pasos y códigos únicos', () {
+  test('Cada aula tiene pasos y códigos únicos por bloque', () {
     for (final edificio in edificiosConAulas) {
       final codigos = <String>{};
       expect(edificio.pisos, isNotEmpty);
+      expect(edificio.aulas, isNotEmpty);
       for (final piso in edificio.pisos) {
         for (final aula in piso.aulas) {
           expect(aula.pasos, isNotEmpty, reason: '${aula.codigo} sin pasos');
           expect(aula.pisoNumero, piso.numero);
           expect(codigos.add(aula.codigo), isTrue,
-              reason: 'Código repetido: ${aula.codigo}');
+              reason: 'Código repetido en ${edificio.id}: ${aula.codigo}');
         }
       }
     }
   });
 
-  test('El edificio de la FIE se encuentra desde el lugar del campus', () {
-    final edificio = edificioDeLugar('Facultad de Informática y Electrónica');
-    expect(edificio, isNotNull);
-    expect(edificio!.pisos.length, greaterThanOrEqualTo(2));
+  test('La FIE tiene más de un bloque con aulas', () {
+    final bloques = edificiosDeLugar(lugarFie);
+    expect(bloques.length, greaterThanOrEqualTo(2));
+    for (final bloque in bloques) {
+      expect(bloque.entrada.trim(), isNotEmpty);
+    }
   });
 
-  test('Las aulas se buscan por id', () {
-    final edificio = edificioPorId('fie');
-    expect(edificio, isNotNull);
-    final aula = edificio!.buscarAula('fie-p1-3');
+  test('Los bloques se buscan por id y no se mezclan', () {
+    final bloque = edificioPorId('fie-b1');
+    expect(bloque, isNotNull);
+    expect(bloque!.nombre, 'Bloque 1');
+
+    final aula = bloque.buscarAula('fie-b1-p13');
     expect(aula, isNotNull);
     expect(aula!.pisoNombre, 'Primer piso');
-    expect(edificio.buscarAula('no-existe'), isNull);
+    expect(bloque.buscarAula('no-existe'), isNull);
+    expect(edificioPorId('no-existe'), isNull);
   });
 
-  testWidgets('La lista de aulas muestra el aviso de validación', (tester) async {
+  testWidgets('La lista de bloques de la FIE muestra los edificios',
+      (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(home: EdificioPage(edificioId: 'fie')),
+      MaterialApp(home: FacultadPage(lugar: lugarFie)),
+    );
+
+    expect(find.text('Bloque 1'), findsOneWidget);
+    expect(find.text('Bloque 2'), findsOneWidget);
+    expect(find.text('Bloque 3'), findsOneWidget);
+    expect(find.textContaining('¿En qué bloque'), findsOneWidget);
+  });
+
+  testWidgets('La lista de aulas muestra el aviso de validación',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: EdificioPage(edificioId: 'fie-b1')),
     );
 
     expect(find.text('Planta baja'), findsWidgets);
     expect(find.text('Primer piso'), findsWidgets);
     expect(find.text('PB-1'), findsOneWidget);
     expect(find.textContaining('EJEMPLO - VALIDAR'), findsOneWidget);
+  });
+
+  testWidgets('Cada bloque de la FIE ofrece ver su ingreso', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(home: FacultadPage(lugar: lugarFie)),
+    );
+
+    expect(find.text('Ver ingreso'), findsNWidgets(3));
+  });
+
+  testWidgets('La galería del ingreso avisa cuando falta la foto',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: IngresoPage(edificioId: 'fie-b1', ingresoId: 'fie-b1-i1'),
+      ),
+    );
+
+    expect(find.text('Foto pendiente'), findsOneWidget);
+    expect(find.textContaining('Ingreso principal'), findsWidgets);
+    expect(find.textContaining('EJEMPLO - VALIDAR'), findsOneWidget);
+  });
+
+  test('Los planos y fotos registrados existen en disco', () {
+    for (final plano in planosFie) {
+      expect(File(plano.asset).existsSync(), isTrue,
+          reason: 'Falta el archivo ${plano.asset}');
+    }
+    for (final edificio in edificiosConAulas) {
+      for (final ingreso in edificio.ingresos) {
+        for (final foto in ingreso.fotos) {
+          expect(File(foto).existsSync(), isTrue,
+              reason: 'Falta la foto $foto');
+        }
+      }
+    }
+  });
+
+  test('Los bloques y sus ingresos tienen ids únicos', () {
+    final idsBloques = <String>{};
+    for (final edificio in edificiosConAulas) {
+      expect(idsBloques.add(edificio.id), isTrue,
+          reason: 'Bloque repetido: ${edificio.id}');
+      final idsIngresos = <String>{};
+      for (final ingreso in edificio.ingresos) {
+        expect(idsIngresos.add(ingreso.id), isTrue,
+            reason: 'Ingreso repetido: ${ingreso.id}');
+        expect(ingreso.titulo.trim(), isNotEmpty);
+      }
+    }
+  });
+
+  testWidgets('Los planos de la FIE avisan que son de evacuación',
+      (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: PlanosFiePage()));
+
+    expect(find.textContaining('Planos de evacuación'), findsOneWidget);
+    expect(find.text('Planta baja'), findsOneWidget);
+    expect(find.text('Segundo piso'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('Falta el plano del primer piso'),
+      200,
+    );
+    expect(find.textContaining('Falta el plano del primer piso'),
+        findsOneWidget);
+  });
+
+  testWidgets('La facultad ofrece abrir los planos de la FIE',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(home: FacultadPage(lugar: lugarFie)),
+    );
+
+    expect(find.text('Planos de la FIE'), findsOneWidget);
   });
 }
