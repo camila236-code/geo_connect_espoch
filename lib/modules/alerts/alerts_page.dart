@@ -1,6 +1,8 @@
 import 'package:geo_connect_espoch/services/alerta_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:speech_to_text/speech_recognition_error.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 
 /// Solicitud de ayuda con ubicación, confirmación y cola offline.
 class AlertsPage extends StatefulWidget {
@@ -13,8 +15,13 @@ class AlertsPage extends StatefulWidget {
 class _AlertsPageState extends State<AlertsPage> {
   final AlertaService _servicio = AlertaService();
   final TextEditingController _motivo = TextEditingController();
+  final SpeechToText _stt = SpeechToText();
+
   bool _confirmado = false;
   bool _enviando = false;
+  bool _escuchando = false;
+  bool _sttListo = false;
+  String _prefijoDictado = '';
   String? _estado;
   int _pendientes = 0;
 
@@ -83,6 +90,85 @@ class _AlertsPageState extends State<AlertsPage> {
     });
   }
 
+  /// Dictado del motivo con el mismo reconocimiento de voz del módulo
+  /// "Voz a texto": sirve a quien no puede usar el teclado.
+  Future<void> _dictar() async {
+    if (_escuchando) {
+      await _stt.stop();
+      if (!mounted) return;
+      setState(() => _escuchando = false);
+      return;
+    }
+
+    if (!_sttListo) {
+      final ok = await _stt.initialize(
+        onError: _alErrorDictado,
+        onStatus: _alEstadoDictado,
+      );
+      if (!mounted) return;
+      _sttListo = ok;
+      if (!ok) {
+        _avisar(
+          'Sin permiso de micrófono. Actívalo en Configuración para dictar.',
+        );
+        return;
+      }
+    }
+
+    _prefijoDictado = _motivo.text.trim();
+    if (_prefijoDictado.isNotEmpty) _prefijoDictado = '$_prefijoDictado ';
+
+    try {
+      await _stt.listen(
+        onResult: (resultado) {
+          if (!mounted) return;
+          final texto =
+              '$_prefijoDictado${resultado.recognizedWords}'.trimLeft();
+          setState(() {
+            _motivo.value = TextEditingValue(
+              text: texto,
+              selection: TextSelection.collapsed(offset: texto.length),
+            );
+            _escuchando = !resultado.finalResult;
+          });
+        },
+        listenOptions: SpeechListenOptions(
+          localeId: 'es-ES',
+          listenFor: const Duration(seconds: 30),
+          pauseFor: const Duration(seconds: 3),
+          partialResults: true,
+          cancelOnError: true,
+          listenMode: ListenMode.dictation,
+        ),
+      );
+      if (!mounted) return;
+      setState(() => _escuchando = true);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _escuchando = false);
+      _avisar('No se pudo iniciar el dictado. Revisa el micrófono.');
+    }
+  }
+
+  void _alEstadoDictado(String estado) {
+    if (!mounted) return;
+    if (estado == SpeechToText.doneStatus ||
+        estado == SpeechToText.notListeningStatus) {
+      setState(() => _escuchando = false);
+    }
+  }
+
+  void _alErrorDictado(SpeechRecognitionError error) {
+    if (!mounted) return;
+    setState(() => _escuchando = false);
+    if (error.errorMsg == 'error_permission') {
+      _sttListo = false;
+      _avisar(
+        'Sin permiso de micrófono. Actívalo en Configuración para dictar.',
+      );
+    }
+  }
+
   void _avisar(String texto) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texto)));
@@ -90,6 +176,7 @@ class _AlertsPageState extends State<AlertsPage> {
 
   @override
   void dispose() {
+    _stt.cancel();
     _motivo.dispose();
     super.dispose();
   }
@@ -125,6 +212,29 @@ class _AlertsPageState extends State<AlertsPage> {
               labelText: 'Motivo',
               border: OutlineInputBorder(),
               hintText: 'Ejemplo: necesito ayuda para llegar a clase',
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: Semantics(
+              button: true,
+              toggled: _escuchando,
+              label: _escuchando ? 'Detener dictado' : 'Dictar el motivo',
+              child: OutlinedButton.icon(
+                onPressed: _dictar,
+                icon: Icon(
+                  _escuchando ? Icons.stop_rounded : Icons.mic_rounded,
+                ),
+                label: Text(
+                  _escuchando ? 'Detener dictado' : 'Dictar motivo',
+                ),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                  foregroundColor:
+                      _escuchando ? Theme.of(context).colorScheme.error : null,
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 12),
