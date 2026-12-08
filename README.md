@@ -19,8 +19,8 @@ Entrega académica — **14 de diciembre de 2026**. Asignatura: Redes Inalámbri
 carrera de Telemática.
 
 - `flutter analyze` sin observaciones.
-- `flutter test` en verde (5 pruebas).
-- APK debug probado en emulador Android API 34.
+- `flutter test` en verde (16 pruebas).
+- APK debug probado en emulador Android API 34 (`GeoConnect_API_34`); capturas en [`docs/evidencia/`](docs/evidencia/) y registro en [`docs/qa.md`](docs/qa.md).
 - Firebase: el código está listo, pero falta `android/app/google-services.json`; la app
   arranca igual y encola las alertas localmente.
 
@@ -93,6 +93,7 @@ flutter test
 - [`docs/voz-accesibilidad.md`](docs/voz-accesibilidad.md) — dictado, TTS y accesibilidad.
 - [`docs/geo.md`](docs/geo.md) — mapa, rutas y cómo llegar a un aula.
 - [`docs/firebase.md`](docs/firebase.md) — alertas, Firestore y FCM.
+- [`docs/qa.md`](docs/qa.md) — pruebas de aceptación (QA) y evidencia en [`docs/evidencia/`](docs/evidencia/).
 - [`docs/proyecto-final.md`](docs/proyecto-final.md) — documento de entrega.
 
 ## Equipo
