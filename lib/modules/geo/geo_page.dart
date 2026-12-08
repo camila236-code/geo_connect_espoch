@@ -144,7 +144,7 @@ class _GeoPageState extends State<GeoPage> {
   }
 
   void _mostrarLugar(Lugar lugar) {
-    final edificio = edificioDeLugar(lugar.nombre);
+    final bloques = edificiosDeLugar(lugar.nombre);
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -173,15 +173,17 @@ class _GeoPageState extends State<GeoPage> {
                 const SizedBox(height: 12),
                 Text(lugar.descripcion),
                 const SizedBox(height: 20),
-                if (edificio != null) ...[
+                if (bloques.isNotEmpty) ...[
                   FilledButton.icon(
                     onPressed: () {
-                      final id = edificio.id;
+                      final destino = bloques.length == 1
+                          ? '/bloque/${bloques.first.id}'
+                          : '/facultad/${Uri.encodeComponent(lugar.nombre)}';
                       Navigator.of(sheetContext).pop();
                       // Se navega en el siguiente frame para no mezclar el
                       // cierre del panel con el empuje de la nueva pantalla.
                       WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (mounted) context.push('/edificio/$id');
+                        if (mounted) context.push(destino);
                       });
                     },
                     icon: const Icon(Icons.signpost),

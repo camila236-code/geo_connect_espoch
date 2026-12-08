@@ -1,0 +1,9 @@
+# Fotos de los ingresos de la FIE.
+#
+# Nombres sugeridos (una o varias por ingreso):
+#   fie_b1_principal_1.jpg
+#   fie_b2_lateral_norte_1.jpg
+#   fie_b3_posterior_1.jpg
+#
+# Luego se registran en `Ingreso.fotos` dentro de
+# lib/modules/geo/datos_aulas.dart y se muestran en la galería.

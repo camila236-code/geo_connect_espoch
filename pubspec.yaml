@@ -75,6 +75,12 @@ flutter:
   # Los PNG referenciados en pictogramas.json aún no existen: ver nota de assets pendientes.
   assets:
     - assets/pictograms/
+    # Planos de evacuación de la FIE (ver docs/geo.md).
+    - assets/planos/
+    # Fotos reales de los ingresos de la FIE (ver docs/geo.md).
+    # Las fotos se agregan cuando se toman en campo; mientras tanto la app
+    # muestra un marcador de "foto pendiente".
+    - assets/ingresos/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

@@ -79,7 +79,7 @@ class _AulaDetallePageState extends State<AulaDetallePage> {
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.canPop()
               ? context.pop()
-              : context.go('/edificio/${edificio.id}'),
+              : context.go('/bloque/${edificio.id}'),
         ),
         actions: [
           IconButton(

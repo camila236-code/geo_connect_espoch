@@ -50,9 +50,13 @@ class _EdificioPageState extends State<EdificioPage> {
           overflow: TextOverflow.ellipsis,
         ),
         leading: IconButton(
-          tooltip: 'Volver',
+          tooltip: 'Volver a los bloques',
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.canPop() ? context.pop() : context.go('/map'),
+          onPressed: () => context.canPop()
+              ? context.pop()
+              : context.go(
+                  '/facultad/${Uri.encodeComponent(edificio.lugarCampus)}',
+                ),
         ),
       ),
       body: Column(

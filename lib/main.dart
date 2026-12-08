@@ -2,7 +2,10 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:geo_connect_espoch/modules/alerts/alerts_page.dart';
 import 'package:geo_connect_espoch/modules/geo/aula_detalle_page.dart';
 import 'package:geo_connect_espoch/modules/geo/edificio_page.dart';
+import 'package:geo_connect_espoch/modules/geo/facultad_page.dart';
 import 'package:geo_connect_espoch/modules/geo/geo_page.dart';
+import 'package:geo_connect_espoch/modules/geo/ingreso_page.dart';
+import 'package:geo_connect_espoch/modules/geo/planos_fie_page.dart';
 import 'package:geo_connect_espoch/modules/settings/settings_page.dart';
 import 'package:geo_connect_espoch/modules/talkboard/talkboard_page.dart';
 import 'package:geo_connect_espoch/modules/voice/voice_page.dart';
@@ -28,7 +31,19 @@ final GoRouter _router = GoRouter(
     GoRoute(path: '/voice', builder: (context, state) => const VoicePage()),
     GoRoute(path: '/map', builder: (context, state) => const GeoPage()),
     GoRoute(
-      path: '/edificio/:id',
+      path: '/facultad/:lugar',
+      builder: (context, state) => FacultadPage(
+        lugar: Uri.decodeComponent(state.pathParameters['lugar']!),
+      ),
+      routes: [
+        GoRoute(
+          path: 'planos',
+          builder: (context, state) => const PlanosFiePage(),
+        ),
+      ],
+    ),
+    GoRoute(
+      path: '/bloque/:id',
       builder: (context, state) =>
           EdificioPage(edificioId: state.pathParameters['id']!),
       routes: [
@@ -37,6 +52,13 @@ final GoRouter _router = GoRouter(
           builder: (context, state) => AulaDetallePage(
             edificioId: state.pathParameters['id']!,
             aulaId: state.pathParameters['aulaId']!,
+          ),
+        ),
+        GoRoute(
+          path: 'ingreso/:ingresoId',
+          builder: (context, state) => IngresoPage(
+            edificioId: state.pathParameters['id']!,
+            ingresoId: state.pathParameters['ingresoId']!,
           ),
         ),
       ],

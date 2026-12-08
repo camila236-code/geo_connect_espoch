@@ -57,6 +57,26 @@ class Piso {
   final double aspectoPlano;
 }
 
+/// Ingreso (puerta o acceso) de un edificio, con fotos de referencia.
+///
+/// Las fotos son opcionales: mientras `fotos` esté vacío la app muestra un
+/// marcador de "foto pendiente" en lugar de inventar una imagen.
+class Ingreso {
+  const Ingreso({
+    required this.id,
+    required this.titulo,
+    required this.descripcion,
+    this.fotos = const [],
+  });
+
+  final String id;
+  final String titulo;
+  final String descripcion;
+
+  /// Rutas de assets, por ejemplo `assets/ingresos/fie_b1_principal_1.jpg`.
+  final List<String> fotos;
+}
+
 /// Edificio con navegación interior paso a paso.
 class Edificio {
   const Edificio({
@@ -65,6 +85,7 @@ class Edificio {
     required this.lugarCampus,
     required this.entrada,
     required this.pisos,
+    this.ingresos = const [],
     this.validado = false,
   });
 
@@ -77,6 +98,9 @@ class Edificio {
   /// Descripción de la entrada desde la que empiezan los recorridos.
   final String entrada;
   final List<Piso> pisos;
+
+  /// Accesos del edificio con sus fotos de referencia.
+  final List<Ingreso> ingresos;
 
   /// `false` mientras los pasos no se hayan verificado en campo.
   final bool validado;
