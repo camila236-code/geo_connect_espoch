@@ -279,6 +279,7 @@ Requisitos: dispositivo Android real con TalkBack activo y el idioma del sistema
 - `pubspec.yaml` — declara `assets/pictograms/`.
 - `android/app/src/main/AndroidManifest.xml` — `<queries>` de `android.speech.RecognitionService`.
 - `pubspec.yaml` — `environment.sdk` ajustado de `^3.14.0` a `^3.13.0` para compilar con el Flutter 3.47.6 del equipo (Dart 3.13.5); sigue aceptando Dart 3.14+.
+- `lib/modules/alerts/alerts_page.dart` — botón **Dictar motivo** que reutiliza `speech_to_text` para describir la emergencia sin teclado (integración Voz a texto ↔ Alertas).
 
 **Pendientes:**
 

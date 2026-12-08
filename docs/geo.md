@@ -68,30 +68,69 @@ de GPS (que pierde precisión bajo techo) ni de hardware adicional.
 
 ### Flujo
 
-1. En el mapa se toca el marcador del edificio (hoy: Facultad de Informática).
+1. En el mapa se toca el marcador de la **FIE**.
 2. Botón **“Cómo llegar a un aula”**.
-3. Lista de aulas agrupada por piso, con buscador por código o nombre.
-4. Pantalla del aula: paso a paso numerado, con icono, barra de progreso,
+3. Lista de **bloques** de la facultad (la FIE tiene varios edificios).
+4. En cada bloque: **Ver ingreso** (galería de fotos de la entrada) o **Aulas**.
+5. Lista de aulas del bloque agrupada por piso, con buscador por código o nombre.
+6. Pantalla del aula: paso a paso numerado, con icono, barra de progreso,
    botones **Anterior / Siguiente** y **Escuchar** (paso actual o ruta completa).
-5. Si el piso tiene plano validado, se muestra arriba con la ruta dibujada.
+7. Si el piso tiene plano validado, se muestra arriba con la ruta dibujada.
+
+### Jerarquía de datos
+
+```
+Facultad (FIE)
+  └── Edificio / Bloque
+        ├── Ingreso(s) con fotos
+        └── Piso
+              └── Aula
+```
 
 ### Archivos
 
 | Archivo | Contenido |
 |---|---|
-| `lib/models/aula.dart` | `Edificio`, `Piso`, `Aula`, `Paso` |
-| `lib/modules/geo/datos_aulas.dart` | Recorridos y buscadores por id/lugar |
+| `lib/models/aula.dart` | `Edificio`, `Ingreso`, `Piso`, `Aula`, `Paso` |
+| `lib/modules/geo/datos_aulas.dart` | Bloques, ingresos y buscadores por id/lugar |
+| `lib/modules/geo/facultad_page.dart` | Lista de bloques con acceso a su ingreso |
 | `lib/modules/geo/edificio_page.dart` | Lista de aulas y búsqueda |
 | `lib/modules/geo/aula_detalle_page.dart` | Pasos, TTS y navegación |
+| `lib/modules/geo/ingreso_page.dart` | Galería de fotos del ingreso |
+| `lib/modules/geo/planos_fie_page.dart` | Planos internos de la FIE con zoom |
 | `lib/modules/geo/plano_piso.dart` | Plano con ruta (opcional) |
 
 ### Modelo de datos
 
 - `Edificio`: id, nombre, `lugarCampus` (enlace con `datos_campus.dart`), entrada,
-  `validado` y lista de `Piso`.
+  `ingresos`, `validado` y lista de `Piso`.
+- `Ingreso`: id, título, descripción y lista de `fotos` (rutas de assets).
 - `Piso`: número, nombre, aulas, `planoAsset` (opcional) y `aspectoPlano`.
 - `Aula`: id, código, nombre, piso y lista de `Paso`.
 - `Paso`: texto, icono y `puntoPlano` normalizado (0.0–1.0) sobre la imagen.
+
+### Galería de ingresos
+
+Cada bloque puede tener uno o varios accesos. La galería muestra fotos reales de la
+entrada para que la persona la reconozca antes de llegar.
+
+- Si `Ingreso.fotos` está vacío, la app muestra **“Foto pendiente”**: nunca se usa una
+  imagen genérica ni inventada.
+- Las fotos se guardan en `assets/ingresos/` (registrada en `pubspec.yaml`) con nombres
+  como `fie_b1_principal_1.jpg`.
+- Luego se completan en `datos_aulas.dart`:
+
+  ```dart
+  Ingreso(
+    id: 'fie-b1-i1',
+    titulo: 'Ingreso principal',
+    descripcion: '...',
+    fotos: ['assets/ingresos/fie_b1_principal_1.jpg'],
+  )
+  ```
+
+- Cuando haya varias fotos, se muestran como carrusel con indicadores.
+
 
 ### Estado actual de los datos
 
@@ -99,16 +138,29 @@ de GPS (que pierde precisión bajo techo) ni de hardware adicional.
 > `Edificio.validado` sea `false`, la app muestra un aviso visible en la lista y
 > en el detalle. Hay que caminarlos en campo y corregir textos, pisos y códigos.
 
-### Plano del piso (pendiente de asset)
+### Planos internos de la FIE
 
-El código de `PlanoPiso` ya está listo, pero no se activa hasta tener una imagen
-validada. Para habilitarlo:
+La facultad entregó sus **planos de evacuación** de planta baja y segundo piso. Se
+muestran en `/facultad/:lugar/planos`, con zoom (`InteractiveViewer`).
 
-1. Guardar el plano en `assets/planos/fie_pb.png` (foto del letrero de
-   evacuación o plano entregado por infraestructura).
-2. Registrar la carpeta en `pubspec.yaml`.
-3. Asignar `planoAsset` al `Piso` y añadir `puntoPlano` a cada `Paso`.
-4. Marcar `validado: true` cuando los pasos también estén verificados.
+| Archivo | Piso |
+|---|---|
+| `assets/planos/fie_planta_baja.jpg` | Planta baja |
+| `assets/planos/fie_segundo_piso.jpg` | Segundo piso |
+
+Decisiones:
+
+- Se muestran como **referencia**, con el aviso “Planos de evacuación del edificio”.
+- **No se dibuja una ruta** encima: las posiciones de pasos y puertas no se verificaron
+  en campo, y marcarlas sería inventar.
+- Falta el **primer piso**; la app lo indica con una tarjeta de pendiente.
+- Son fotos de letreros, no planos arquitectónicos: pueden tener perspectiva y reflejos.
+
+### Plano del piso con ruta (opcional)
+
+El widget `PlanoPiso` dibuja la ruta cuando un `Piso` tiene `planoAsset` y sus pasos
+tienen `puntoPlano`. Sigue sin activarse: requiere un plano validado y puntos
+normalizados verificados en campo.
 
 ### Accesibilidad
 
@@ -122,6 +174,7 @@ validada. Para habilitarlo:
 1. Verificar coordenadas, rutas y recorridos interiores en campo.
 2. Implementar caché offline real (no solo el aviso).
 3. Cálculo automático de rutas (OSRM/GraphHopper) o polylíneas definitivas.
-4. Incorporar planos de piso validados y sus puntos normalizados.
+4. Incorporar los planos faltantes (primer piso) y, si se verifican en campo, los puntos
+   normalizados para dibujar la ruta.
 5. Auditoría con TalkBack y prueba en dispositivo real.
 6. Integrar el módulo con Alertas para adjuntar la ubicación a la solicitud de ayuda.

@@ -81,7 +81,7 @@ flowchart TB
 | F1 | Levantamiento | PDF analizado, arquitectura, inventario de edificios y coordenadas verificadas | Cami + todos |
 | F2 | Prototipo | Home + TalkBoard, STT/TTS, GeoESPOCH con OSM | Cami, Gaby, Anónimo |
 | F3 | Integración | Firebase, alertas, conectividad, unión de módulos | Anónimo + Cami |
-| F4 | Pruebas/Entrega | 15 casos de prueba, documento ESPOCH, README, APK | Gaby + Cami |
+| F4 | Pruebas/Entrega | QA propio (`docs/qa.md`), documento ESPOCH, README, APK | Cami |
 
 ## 5. Matriz de trazabilidad
 
@@ -93,6 +93,7 @@ flowchart TB
 | Solicitud de ayuda | `lib/modules/alerts/`, Firestore + FCM | `docs/firebase.md` | Anónimo |
 | Rutas accesibles | Polylíneas en `flutter_map`, datos verificados | `docs/geo.md` | Anónimo |
 | Cómo llegar a un aula | `lib/modules/geo/` (pasos + TTS + plano opcional) | `docs/geo.md` | Cami (por Anónimo) |
+| Planos internos de la FIE | `lib/modules/geo/planos_fie_page.dart`, `assets/planos/` | `docs/geo.md` | Cami |
 | Configuración | `lib/modules/settings/`, Hive | `docs/proyecto-final.md` | Cami |
 | Wi-Fi / datos móviles | `connectivity_plus`, cola offline | `docs/firebase.md` | Anónimo |
 | Accesibilidad | `Semantics`, contraste, targets ≥48dp | `docs/qa.md` | Gaby |
