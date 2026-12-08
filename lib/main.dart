@@ -33,7 +33,7 @@ final GoRouter _router = GoRouter(
     GoRoute(
       path: '/facultad/:lugar',
       builder: (context, state) => FacultadPage(
-        lugar: Uri.decodeComponent(state.pathParameters['lugar']!),
+        lugar: state.pathParameters['lugar']!,
       ),
       routes: [
         GoRoute(

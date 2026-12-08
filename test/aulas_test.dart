@@ -1,7 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geo_connect_espoch/main.dart';
 import 'package:geo_connect_espoch/modules/geo/datos_aulas.dart';
+import 'package:geo_connect_espoch/widgets/home_menu.dart';
+import 'package:go_router/go_router.dart';
 import 'package:geo_connect_espoch/modules/geo/edificio_page.dart';
 import 'package:geo_connect_espoch/modules/geo/facultad_page.dart';
 import 'package:geo_connect_espoch/modules/geo/ingreso_page.dart';
@@ -141,5 +144,22 @@ void main() {
     );
 
     expect(find.text('Planos de la FIE'), findsOneWidget);
+  });
+
+  testWidgets('Navegar a la FIE y abrir un aula funciona sin errores',
+      (tester) async {
+    await tester.pumpWidget(const GeoConnectApp());
+    final router = GoRouter.of(tester.element(find.byType(HomeMenu)));
+    router.push('/facultad/${Uri.encodeComponent(lugarFie)}');
+    await tester.pumpAndSettle();
+    expect(find.text('Bloque 1'), findsOneWidget);
+
+    await tester.tap(find.text('Aulas').first);
+    await tester.pumpAndSettle();
+    expect(find.text('P1-3'), findsOneWidget);
+
+    await tester.tap(find.text('P1-3'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ver todos los pasos'), findsOneWidget);
   });
 }

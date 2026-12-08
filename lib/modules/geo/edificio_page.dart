@@ -100,7 +100,7 @@ class _EdificioPageState extends State<EdificioPage> {
                             _TarjetaAula(
                               aula: aula,
                               onTap: () => context.push(
-                                '/edificio/${edificio.id}/aula/${aula.id}',
+                                '/bloque/${edificio.id}/aula/${aula.id}',
                               ),
                             ),
                         ],
