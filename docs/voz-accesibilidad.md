@@ -1,6 +1,6 @@
 # Voz y accesibilidad — Geo Connect ESPOCH
 
-**Responsable:** Gaby · **Prompt:** 5 · **Estado:** módulo funcional en `feature/voz` · **Fecha:** 29/11/2026
+**Responsable:** Gabriela Arcos · **Prompt:** 5 · **Estado:** módulo funcional en `feature/voz` · **Fecha:** 29/11/2026
 
 ## 1. Objetivo y relación con TalkBoard Connect
 
@@ -156,13 +156,13 @@ _tts.dispose();
 
 `TtsService` ya configura `es-ES`, velocidad 0.45, volumen 1.0 y tono 1.0 en `inicializar()`, y `hablar()` ignora textos vacíos. Cualquier cambio de voz (velocidad, idioma) debe hacerse **solo** en `tts_service.dart` para que TalkBoard Connect y Voz a texto suenen igual.
 
-> **No modificar** `lib/services/tts_service.dart` en esta rama: es propiedad de la integración (Cami).
+> **No modificar** `lib/services/tts_service.dart` en esta rama: es propiedad de la integración (Camila Alvarado).
 
 ## 6. Catálogo de pictogramas
 
 Archivo: `assets/pictograms/pictogramas.json` · declarado en `pubspec.yaml` (`assets: - assets/pictograms/`) · modelo `Pictograma.fromJson` (`lib/models/pictogram.dart`).
 
-> **EJEMPLO - VALIDAR**: el catálogo parte de los 12 ejemplos de `docs/ui.md` (con etiquetas corregidas) y se amplía a 45 entradas del campus. La selección final y la revisión con usuarios corresponde a Gaby + Cami.
+> **EJEMPLO - VALIDAR**: el catálogo parte de los 12 ejemplos de `docs/ui.md` (con etiquetas corregidas) y se amplía a 45 entradas del campus. La selección final y la revisión con usuarios corresponde a Gabriela Arcos + Camila Alvarado.
 
 ### Tabla del catálogo
 
@@ -233,7 +233,7 @@ Licencia: CC (BY-NC-SA). Propiedad: Gobierno de Aragón.
 
 - Los **PNG no existen todavía**: el JSON declara la ruta esperada, pero no se crearon binarios falsos. Hasta que se incorporen los originales de ARASAAC (descarga manual con atribución), la UI debe usar el icono/etiqueta como respaldo y **no** asumir que `Image.asset` funcionará.
 - Nombres de archivo en minúsculas y sin tildes (`bano.png`, `perdon.png`) para evitar problemas entre Windows/Android/iOS.
-- `TalkBoardPage` mantiene por ahora su lista de 12 pictogramas en código; **cargar el JSON** es una tarea de integración con Cami (no se modificó su módulo en esta rama).
+- `TalkBoardPage` mantiene por ahora su lista de 12 pictogramas en código; **cargar el JSON** es una tarea de integración con Camila Alvarado (no se modificó su módulo en esta rama).
 - Validar con usuarios qué pictogramas del campus hacen falta de verdad antes de fijar los 45.
 
 ## 7. Checklist WCAG 2.1 AA
@@ -284,7 +284,7 @@ Requisitos: dispositivo Android real con TalkBack activo y el idioma del sistema
 **Pendientes:**
 
 1. Incorporar los PNG de ARASAAC con su atribución y validar la selección con usuarios.
-2. Cargar `pictogramas.json` en TalkBoard Connect (integración con Cami).
+2. Cargar `pictogramas.json` en TalkBoard Connect (integración con Camila Alvarado).
 3. Verificar disponibilidad real de `es-ES` con `_stt.locales()` y ofrecer alternativa si falta.
 4. Botón "Abrir Ajustes del sistema" para permisos denegados permanentemente.
 5. Ejecutar la prueba manual con TalkBack y volcar resultados en `docs/qa.md`.

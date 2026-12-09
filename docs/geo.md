@@ -1,6 +1,6 @@
 # GeoESPOCH — mapa, ubicación y rutas
 
-**Responsable:** Cami (en representación de Anónimo) · **Prompt:** 3 · **Fase:** F2 Prototipo
+**Responsable:** Camila Alvarado (en representación de Luis Vizuete) · **Prompt:** 3 · **Fase:** F2 Prototipo
 
 ## 1. Arquitectura del módulo
 

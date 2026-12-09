@@ -1,6 +1,6 @@
 # UI y navegación — Geo Connect ESPOCH
 
-**Responsable:** Cami · **Prompt:** 2 · **Estado:** prototipo inicial
+**Responsable:** Camila Alvarado · **Prompt:** 2 · **Estado:** prototipo inicial
 
 ## 1. Árbol de widgets y rutas
 
@@ -9,9 +9,9 @@ GeoConnectApp (MaterialApp.router)
 └─ GoRouter
    ├─ /home        → HomeMenu (5 botones grandes)
    ├─ /talkboard   → TalkBoardPage (cuadrícula + frase + TTS)
-   ├─ /voice       → VoicePage (STT, pendiente Gaby)
-   ├─ /map         → GeoPage (OSM, pendiente Anónimo)
-   ├─ /help        → AlertsPage (Firebase, pendiente Anónimo)
+   ├─ /voice       → VoicePage (STT, pendiente Gabriela Arcos)
+   ├─ /map         → GeoPage (OSM, pendiente Luis Vizuete)
+   ├─ /help        → AlertsPage (Firebase, pendiente Luis Vizuete)
    └─ /settings    → SettingsPage (preferencias)
 ```
 
@@ -29,7 +29,7 @@ class Pictograma {
 
 ### Ejemplo de datos (`assets/pictograms/pictogramas.json`)
 
-> Ejemplos marcados como **EJEMPLO - VALIDAR**; el catálogo definitivo lo aporta Gaby.
+> Ejemplos marcados como **EJEMPLO - VALIDAR**; el catálogo definitivo lo aporta Gabriela Arcos.
 
 ```json
 [
@@ -65,7 +65,7 @@ El archivo `lib/modules/talkboard/talkboard_page.dart` implementa:
 - [x] Texto escalable (`MediaQuery.textScalerOf` respetado por Material).
 - [x] Iconos + texto, nunca solo iconos.
 - [ ] Modo alto contraste (pendiente Configuración).
-- [ ] Auditoría con TalkBack (pendiente Gaby).
+- [ ] Auditoría con TalkBack (pendiente Gabriela Arcos).
 
 ## 5. Pruebas de widget sugeridas
 

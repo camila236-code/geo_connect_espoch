@@ -1,11 +1,11 @@
 # Pruebas de aceptación (QA) — Geo Connect ESPOCH
 
-**Responsable:** Cami (QA asumido por el equipo) · **Estado:** en ejecución
+**Responsable:** Camila Alvarado (QA asumido por el equipo) · **Estado:** en ejecución
 
 Lista para recorrer la app y dejar evidencia. Se ejecuta en **emulador Android**
 (`GeoConnect_API_34`) y, cuando haga falta, en teléfono físico.
 
-> **Nota:** Gaby no puede participar en la fase final. El QA lo asume Cami. Lo que no se
+> **Nota:** Gabriela Arcos no puede participar en la fase final. El QA lo asume Camila Alvarado. Lo que no se
 > pueda probar en emulador (micrófono real, TalkBack, GPS físico) se marca **“Pendiente en
 > dispositivo”**, no se da por aprobado.
 

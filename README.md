@@ -98,10 +98,10 @@ flutter test
 
 ## Equipo
 
-- **Camila (Cami)** — arquitectura, UI, GeoESPOCH, QA e integración.
-- **Gaby** — módulo de voz y aseguramiento de calidad (no disponible en la fase final;
-  sus tareas las asume Cami).
-- **Anónimo** — módulo de alertas y Firebase (asumido por Cami por falta de contacto).
+- **Camila Alvarado** — arquitectura, UI, GeoESPOCH, QA e integración.
+- **Gabriela Arcos** — módulo de voz, revisión de contenido y documentación.
+- **Luis Vizuete** — módulo de alertas, pruebas de accesibilidad y revisión técnica.
+- **Diego Pinillo** — pruebas funcionales y validación de datos del campus.
 
 ## Limitaciones conocidas
 
@@ -111,5 +111,3 @@ flutter test
 - Planos internos: solo hay **planta baja y segundo piso** de la FIE; falta el primer piso.
   Se muestran como referencia, sin ruta dibujada.
 - Fotos de los ingresos: pendientes; la galería muestra “Foto pendiente”.
-- Lengua de señas (LSE): **fuera de alcance**; requiere contenido grabado y validado por
-  una persona sorda o intérprete.

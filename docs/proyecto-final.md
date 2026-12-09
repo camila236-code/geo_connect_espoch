@@ -6,7 +6,8 @@
 **Asignatura:** Redes Inalámbricas y Móviles
 **Proyecto:** Geo Connect ESPOCH — plataforma móvil de comunicación, orientación y asistencia inclusiva
 **Fecha de entrega:** 14 de diciembre de 2026
-**Integrantes:** Camila (Cami), Gaby, Anónimo
+**Integrantes:** Camila Alvarado, Gabriela Arcos, Luis Vizuete, Diego Pinillo
+**Docente:** Ing. María Gabriela Moyano Jácome
 
 ---
 
@@ -84,10 +85,6 @@ Además se añadieron dos funciones derivadas de la número 3, orientadas al dis
 
 ### 3.2 Fuera de alcance (trabajo futuro)
 
-- Traducción automática español → Lengua de Señas Ecuatoriana (LSE): requiere contenido
-  grabado y validado por una persona sorda o intérprete, y no cabe en el plazo.
-- Reconocimiento de señas por cámara.
-- Avatar 3D que reproduzca señas.
 - Posicionamiento interior con BLE, Wi‑Fi fingerprinting o QR.
 - Rutas automáticas con motores externos (OSRM/GraphHopper).
 
@@ -411,20 +408,7 @@ Limitaciones:
   componente `PlanoPiso` sigue disponible para cuando exista un plano validado y puntos
   normalizados.
 
-### 11.4 Lengua de señas
-
-Quedó **fuera de alcance**. Se exploró un catálogo visual, pero se retiró porque:
-
-- la LSE tiene gramática propia; unir palabras no equivale a traducir;
-- no había videos ni imágenes con licencia ni validación de una persona sorda o
-  intérprete, y no se quiso simular contenido;
-- el tiempo restante se priorizó en la navegación interior y el QA.
-
-No se implementó —ni se promete— traducción automática español → LSE, reconocimiento por
-cámara ni avatar 3D: requieren modelos entrenados, contenido certificado y un tiempo que
-excede el plazo.
-
-### 11.5 Posicionamiento interior
+### 11.4 Posicionamiento interior
 
 BLE, Wi‑Fi fingerprinting o códigos QR requerirían hardware y un levantamiento que no
 caben en el plazo. La guía paso a paso cubre la necesidad principal sin esa dependencia.
@@ -439,8 +423,7 @@ caben en el plazo. La guía paso a paso cubre la necesidad principal sin esa dep
    adicional, usando instrucciones verificables y audio.
 3. La reutilización de servicios (TTS, reconocimiento de voz) redujo el esfuerzo y
    mantuvo una experiencia uniforme.
-4. El proyecto deja una base clara para crecer: planos validados, Firebase en producción
-   y contenido de lengua de señas certificado.
+4. El proyecto deja una base clara para crecer: planos validados y Firebase en producción.
 5. La principal deuda es la **validación en campo** de coordenadas y recorridos.
 
 ---
@@ -480,7 +463,6 @@ flutter build apk --debug
 ### C. Glosario
 
 - **CAA:** comunicación aumentativa y alternativa.
-- **LSE:** Lengua de Señas Ecuatoriana.
 - **TTS:** text-to-speech (texto a voz).
 - **STT:** speech-to-text (voz a texto).
 - **FCM:** Firebase Cloud Messaging.

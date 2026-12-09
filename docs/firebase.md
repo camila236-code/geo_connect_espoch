@@ -1,6 +1,6 @@
 # Firebase y alertas — Geo Connect ESPOCH
 
-**Responsable:** Cami (en representación de Anónimo) · **Prompt:** 4 · **Fase:** F3 Integración
+**Responsable:** Camila Alvarado (en representación de Luis Vizuete) · **Prompt:** 4 · **Fase:** F3 Integración
 
 ## 1. Arquitectura
 
@@ -17,7 +17,7 @@ Archivos:
 - `lib/modules/alerts/alerts_page.dart` — interfaz de solicitud de ayuda.
 
 > **Estado:** `firebase_options.dart` y `android/app/google-services.json` están pendientes
-> de la configuración de Cami. El código usa `Firebase.initializeApp()` sin argumentos
+> de la configuración de Camila Alvarado. El código usa `Firebase.initializeApp()` sin argumentos
 > (válido en móvil) y no importa `firebase_options.dart`.
 
 ## 2. Modelo de datos (Firestore)

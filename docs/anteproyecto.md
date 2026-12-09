@@ -12,7 +12,7 @@
 
 **Presentado por:**
 
-Camila Alvarado · Gabriela Arcos · Cristofer Hernández · Luis Vizuete
+Camila Alvarado · Gabriela Arcos · Luis Vizuete · Diego Pinillo
 
 **Docente tutor:**
 
@@ -20,7 +20,7 @@ Ing. María Gabriela Moyano Jácome
 
 **Fecha de presentación:**
 
-08 de diciembre de 2026
+09 de diciembre de 2026
 
 **Riobamba – Ecuador**
 
@@ -50,22 +50,20 @@ El proyecto se vincula con la línea de telecomunicaciones y redes porque emplea
 
 ## 3.1 Proponente(s)
 
-**Facultad:** Informática y Electrónica · **Carrera:** Telemática · **Nivel:** ______________________
+**Facultad:** Informática y Electrónica · **Carrera:** Telemática · **Nivel:** ______________
 
 | Nombre y apellidos | Cédula | Código | Correo institucional | Teléfono |
 |---|---|---|---|---|
-| Camila Alvarado | ______________ | ______________ | ______________ | ______________ |
-| Gabriela Arcos | ______________ | ______________ | ______________ | ______________ |
-| Cristofer Hernández | ______________ | ______________ | ______________ | ______________ |
-| Luis Vizuete | ______________ | ______________ | ______________ | ______________ |
-
-> Los datos personales se completan al momento de la entrega. No se colocan valores supuestos.
+| Andrea Camila Alvarado Carrera | 0605752526 | 84 | camila.alvarado@espoch.edu.ec | 0983167255 |
+| Gabriela Anahí Arcos Valdiviezo | 0605740685 | 86 | gabriela.arcos@espoch.edu.ec | 0992237769 |
+| Luis Eduardo Vizuete Lema | 0604364885 | 104 | luis.vizuete@espoch.edu.ec | 0967535429 |
+| Diego Javier Pinillo Angulo | 0804345544 | 97 | diego.pinillo@espoch.edu.ec | 0967986443 |
 
 ## 3.2 Docente
 
 | Nombre y apellidos | Cédula | Correo institucional |
 |---|---|---|
-| Ing. María Gabriela Moyano Jácome | ______________ | maria.moyano@espoch.edu.ec |
+| Ing. María Gabriela Moyano Jácome | — | maria.moyano@espoch.edu.ec |
 
 # 4. Formulación general del trabajo de titulación
 
@@ -249,8 +247,8 @@ Se solicitará consentimiento informado verbal para las pruebas de uso. No se re
 |---|---|
 | Camila Alvarado | Arquitectura, interfaz, módulo GeoESPOCH, integración y documentación |
 | Gabriela Arcos | Revisión de contenido, apoyo en pruebas y documentación |
-| Cristofer Hernández | Apoyo en pruebas funcionales y validación de datos del campus |
 | Luis Vizuete | Apoyo en pruebas de accesibilidad y revisión técnica |
+| Diego Pinillo | Apoyo en pruebas funcionales y validación de datos del campus |
 | Ing. María Gabriela Moyano Jácome | Docente tutor y revisión académica |
 
 ### 5.2.4 Otros

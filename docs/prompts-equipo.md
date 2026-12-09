@@ -14,8 +14,8 @@ Asignatura: Redes Inalámbricas y Móviles · Carrera: Telemática.
 
 Repo: https://github.com/camila236-code/geo_connect_espoch
 Rama base de trabajo: develop. Toda entrega va en rama feature/* y se sube con Pull Request a develop.
-Equipo: Cami = arquitectura/UI/integración; Gaby (Garcos22) = voz, accesibilidad y QA;
-Anónimo (vixzuz) = mapas, redes y Firebase.
+Equipo: Camila Alvarado = arquitectura/UI/integración; Gabriela Arcos (Garcos22) = voz, accesibilidad y QA;
+Luis Vizuete (vixzuz) = mapas, redes y Firebase.
 
 Módulos acordados (nombres únicos):
 1) TalkBoard Connect  2) Voz a texto  3) GeoESPOCH (incluye rutas peatonales)
@@ -38,14 +38,14 @@ Estado actual del código:
 Reglas:
 - Responder en español. No inventar datos; marcar lo tentativo como "EJEMPLO - VALIDAR".
 - No modificar main.dart, docs/arquitectura.md, docs/ui.md ni módulos de otros integrantes.
-- Seguir la Guía de Elaboración de la ESPOCH y las guías editoriales de Cami: tienen prioridad.
+- Seguir la Guía de Elaboración de la ESPOCH y las guías editoriales de Camila Alvarado: tienen prioridad.
 - No subir secretos, service accounts ni archivos privados de Firebase.
 - Verificar con flutter analyze antes de abrir el PR.
 ```
 
 ---
 
-## Prompt 3 — Anónimo: GeoESPOCH y rutas
+## Prompt 3 — Luis Vizuete: GeoESPOCH y rutas
 
 ```text
 Eres el responsable de mapas y redes. Trabaja en rama feature/geo partiendo de develop.
@@ -81,7 +81,7 @@ Entregable: docs/geo.md + código + PR a develop.
 
 ---
 
-## Prompt 4 — Anónimo: Firebase y alertas
+## Prompt 4 — Luis Vizuete: Firebase y alertas
 
 ```text
 Eres el responsable de Firebase y alertas. Trabaja en rama feature/firebase partiendo de develop.
@@ -121,7 +121,7 @@ Entregable: docs/firebase.md + código + PR a develop.
 
 ---
 
-## Prompt 5 — Gaby: voz, pictogramas y accesibilidad
+## Prompt 5 — Gabriela Arcos: voz, pictogramas y accesibilidad
 
 ```text
 Eres la responsable de voz y accesibilidad. Trabaja en rama feature/voz partiendo de develop.
@@ -145,7 +145,7 @@ Entregable: docs/voz-accesibilidad.md + código + PR a develop.
 
 ---
 
-## Prompt 6 — Gaby: QA y documento ESPOCH
+## Prompt 6 — Gabriela Arcos: QA y documento ESPOCH
 
 ```text
 Eres la responsable de QA y del documento final según la guía de la ESPOCH.
@@ -168,7 +168,7 @@ Trabaja en rama feature/qa partiendo de develop. Entregable: docs/qa.md + PR a d
 
 ---
 
-## Prompt 7 — Cami (integración final)
+## Prompt 7 — Camila Alvarado (integración final)
 
 Se ejecuta al final, cuando estén `docs/arquitectura.md`, `docs/ui.md`,
 `docs/voz-accesibilidad.md`, `docs/qa.md`, `docs/geo.md` y `docs/firebase.md` en `develop`.
