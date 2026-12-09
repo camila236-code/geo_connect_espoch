@@ -10,6 +10,7 @@ import 'package:geo_connect_espoch/modules/geo/edificio_page.dart';
 import 'package:geo_connect_espoch/modules/geo/facultad_page.dart';
 import 'package:geo_connect_espoch/modules/geo/ingreso_page.dart';
 import 'package:geo_connect_espoch/modules/geo/planos_fie_page.dart';
+import 'package:geo_connect_espoch/modules/geo/qr_scanner_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -129,13 +130,17 @@ void main() {
 
     expect(find.textContaining('Planos de evacuación'), findsOneWidget);
     expect(find.text('Planta baja'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Primer piso'), 200);
+    expect(find.text('Primer piso'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Segundo piso'), 200);
     expect(find.text('Segundo piso'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.textContaining('Falta el plano del primer piso'),
-      200,
-    );
-    expect(find.textContaining('Falta el plano del primer piso'),
-        findsOneWidget);
+  });
+
+  test('resolverDestinoQr mapea códigos de la FIE y rechaza desconocidos', () {
+    expect(resolverDestinoQr('FIE-B1-PB'), '/bloque/fie-b1/aula/fie-b1-pb1');
+    expect(resolverDestinoQr('fie-b1-p1'), '/bloque/fie-b1/aula/fie-b1-p13');
+    expect(resolverDestinoQr('FIE-25D'), '/map25d');
+    expect(resolverDestinoQr('OTRO'), isNull);
   });
 
   testWidgets('La facultad ofrece abrir los planos de la FIE',

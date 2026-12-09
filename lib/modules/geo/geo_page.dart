@@ -229,6 +229,11 @@ class _GeoPageState extends State<GeoPage> {
           onPressed: () => context.go('/home'),
         ),
         actions: [
+          IconButton(
+            tooltip: 'Escanear QR del bloque',
+            icon: const Icon(Icons.qr_code_scanner),
+            onPressed: () => context.push('/qr'),
+          ),
           TextButton.icon(
             onPressed: () => context.push('/map25d'),
             icon: const Icon(Icons.layers_outlined),

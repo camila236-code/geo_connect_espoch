@@ -342,8 +342,8 @@ class _TalkBoardPageState extends State<TalkBoardPage> {
                 Expanded(
                   child: Text(
                     _catalogoValidado
-                        ? 'Catálogo de ${_catalogo.length} pictogramas. Imágenes PNG pendientes de validación.'
-                        : 'Iconos de apoyo para comunicarse. Catálogo pendiente de validar.',
+                        ? 'Catálogo de ${_catalogo.length} pictogramas · Toca para hablar por voz.'
+                        : 'Toca los pictogramas o usa una frase rápida para hablar por voz.',
                     style: tema.textTheme.bodySmall?.copyWith(
                       color: tema.colorScheme.onTertiaryContainer,
                     ),

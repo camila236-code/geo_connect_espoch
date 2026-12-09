@@ -7,6 +7,7 @@ import 'package:geo_connect_espoch/modules/geo/facultad_page.dart';
 import 'package:geo_connect_espoch/modules/geo/geo_page.dart';
 import 'package:geo_connect_espoch/modules/geo/ingreso_page.dart';
 import 'package:geo_connect_espoch/modules/geo/planos_fie_page.dart';
+import 'package:geo_connect_espoch/modules/geo/qr_scanner_page.dart';
 import 'package:geo_connect_espoch/modules/settings/settings_page.dart';
 import 'package:geo_connect_espoch/modules/talkboard/talkboard_page.dart';
 import 'package:geo_connect_espoch/modules/voice/voice_page.dart';
@@ -32,6 +33,7 @@ final GoRouter _router = GoRouter(
     GoRoute(path: '/voice', builder: (context, state) => const VoicePage()),
     GoRoute(path: '/map', builder: (context, state) => const GeoPage()),
     GoRoute(path: '/map25d', builder: (context, state) => const Campus25dPage()),
+    GoRoute(path: '/qr', builder: (context, state) => const QrScannerPage()),
     GoRoute(
       path: '/facultad/:lugar',
       builder: (context, state) => FacultadPage(

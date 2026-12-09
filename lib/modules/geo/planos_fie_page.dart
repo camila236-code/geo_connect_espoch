@@ -31,6 +31,13 @@ const List<PlanoFie> planosFie = [
     asset: 'assets/planos/fie_planta_baja.jpg',
   ),
   PlanoFie(
+    id: 'fie-p1',
+    titulo: 'Primer piso',
+    descripcion:
+        'Aulas 6–10, ascensor, escaleras y baños (desde fichas fie.dxf).',
+    asset: 'assets/planos/fie_primer_piso.png',
+  ),
+  PlanoFie(
     id: 'fie-p2',
     titulo: 'Segundo piso',
     descripcion: 'Aulas, pasillos y escaleras del segundo piso.',
@@ -191,8 +198,8 @@ class PlanosFiePage extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Falta el plano del primer piso. Se agregará cuando se '
-                      'tome la foto del letrero correspondiente.',
+                      'Cobertura completa: Planta baja y Segundo piso (planos '
+                      'de evacuación) + Primer piso (plano arquitectónico FIE).',
                       style: tema.textTheme.bodySmall,
                     ),
                   ),
