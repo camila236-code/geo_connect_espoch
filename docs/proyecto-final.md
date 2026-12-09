@@ -1,13 +1,15 @@
 # Geo Connect ESPOCH — Documento de entrega
 
-**Institución:** Escuela Superior Politécnica de Chimborazo (ESPOCH)
-**Facultad:** Informática y Electrónica
-**Carrera:** Telemática
-**Asignatura:** Redes Inalámbricas y Móviles
-**Proyecto:** Geo Connect ESPOCH — plataforma móvil de comunicación, orientación y asistencia inclusiva
-**Fecha de entrega:** 14 de diciembre de 2026
-**Integrantes:** Camila Alvarado, Gabriela Arcos, Luis Vizuete, Diego Pinillo
-**Docente:** Ing. María Gabriela Moyano Jácome
+| Campo | Detalle |
+|---|---|
+| **Institución** | Escuela Superior Politécnica de Chimborazo (ESPOCH) |
+| **Facultad** | Informática y Electrónica |
+| **Carrera** | Telemática |
+| **Asignatura** | Redes Inalámbricas y Móviles |
+| **Proyecto** | Geo Connect ESPOCH — plataforma móvil de comunicación, orientación y asistencia inclusiva |
+| **Fecha de entrega** | 14 de diciembre de 2026 |
+| **Integrantes** | Camila Alvarado, Gabriela Arcos, Luis Vizuete, Diego Pinillo |
+| **Docente** | Ing. María Gabriela Moyano Jácome |
 
 ---
 
@@ -80,15 +82,17 @@ El documento del proyecto propone cinco funcionalidades. Todas están implementa
 Además se añadieron dos funciones derivadas de la número 3, orientadas al diseño universal:
 
 - **“Cómo llegar a un aula”**: navegación paso a paso dentro de un edificio.
-- **Planos internos de la FIE**: fotos de los planos de evacuación (planta baja y segundo
-  piso) con zoom, como referencia para ubicarse.
+- **Planos internos de la FIE**: planta baja y segundo piso (planos de evacuación) y
+  primer piso (plano arquitectónico), con zoom y sin ruta dibujada.
+- **Mapa 2.5D del campus**: vista tridimensional de la ESPOCH con MapLibre.
+- **Escáner QR de bloque**: un código en la puerta abre directamente el bloque y su piso.
 
 ### 3.2 Fuera de alcance (trabajo futuro)
 
-- Posicionamiento interior con BLE, Wi‑Fi fingerprinting o QR.
+- Posicionamiento interior continuo con BLE o Wi‑Fi fingerprinting.
 - Rutas automáticas con motores externos (OSRM/GraphHopper).
 
-La justificación está en la sección 10.
+El detalle de las limitaciones está en la sección 11.
 
 ---
 
@@ -154,6 +158,8 @@ Datos locales (assets, Hive)  /  Nube (Firestore, FCM)
 | `/talkboard` | Pictogramas |
 | `/voice` | Dictado |
 | `/map` | Mapa del campus |
+| `/map25d` | Mapa 2.5D de la ESPOCH (MapLibre) |
+| `/qr` | Escáner QR de bloque y piso |
 | `/facultad/:lugar` | Bloques de la facultad (FIE) |
 | `/facultad/:lugar/planos` | Planos internos de la FIE |
 | `/bloque/:id` | Lista de aulas del bloque |
@@ -172,7 +178,8 @@ lib/
   modules/
     talkboard/   talkboard_page.dart
     voice/       voice_page.dart
-    geo/         geo_page.dart, datos_campus.dart, datos_aulas.dart,
+    geo/         geo_page.dart, campus_25d_page.dart, qr_scanner_page.dart,
+                 datos_campus.dart, datos_aulas.dart,
                  facultad_page.dart, edificio_page.dart, ingreso_page.dart,
                  planos_fie_page.dart, aula_detalle_page.dart, plano_piso.dart
     alerts/      alerts_page.dart
@@ -397,21 +404,27 @@ flutterfire configure --platforms=android
 
 ### 11.3 Planos de piso
 
-La FIE entregó sus **planos de evacuación** de planta baja y segundo piso. Se muestran en
-`/facultad/:lugar/planos` como referencia con zoom.
+La app muestra los tres niveles de la FIE en `/facultad/:lugar/planos`, con zoom:
+
+| Piso | Origen | Archivo |
+|---|---|---|
+| Planta baja | Plano de evacuación publicado en el edificio | `assets/planos/fie_planta_baja.jpg` |
+| Primer piso | Plano arquitectónico exportado desde `fichas fie.dxf` | `assets/planos/fie_primer_piso.png` |
+| Segundo piso | Plano de evacuación publicado en el edificio | `assets/planos/fie_segundo_piso.jpg` |
 
 Limitaciones:
 
-- Falta el plano del **primer piso**; la app lo indica en pantalla.
-- Son mapas de evacuación, no planos arquitectónicos.
+- Los planos de evacuación son mapas de referencia, no planos arquitectónicos.
 - No se dibuja una ruta sobre ellos: las posiciones no se verificaron en campo. El
   componente `PlanoPiso` sigue disponible para cuando exista un plano validado y puntos
   normalizados.
 
 ### 11.4 Posicionamiento interior
 
-BLE, Wi‑Fi fingerprinting o códigos QR requerirían hardware y un levantamiento que no
-caben en el plazo. La guía paso a paso cubre la necesidad principal sin esa dependencia.
+BLE o Wi‑Fi fingerprinting requerirían hardware y un levantamiento que no caben en el
+plazo. Como alternativa se implementó un **escáner QR** que identifica el bloque y el piso
+a partir de un código colocado en la puerta (`/qr`), y la guía paso a paso cubre el resto
+sin dependencia de sensores.
 
 ---
 
