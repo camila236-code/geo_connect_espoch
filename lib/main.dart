@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:geo_connect_espoch/modules/alerts/alerts_page.dart';
 import 'package:geo_connect_espoch/modules/geo/aula_detalle_page.dart';
+import 'package:geo_connect_espoch/modules/geo/campus_25d_page.dart';
 import 'package:geo_connect_espoch/modules/geo/edificio_page.dart';
 import 'package:geo_connect_espoch/modules/geo/facultad_page.dart';
 import 'package:geo_connect_espoch/modules/geo/geo_page.dart';
@@ -30,6 +31,7 @@ final GoRouter _router = GoRouter(
     GoRoute(path: '/talkboard', builder: (context, state) => const TalkBoardPage()),
     GoRoute(path: '/voice', builder: (context, state) => const VoicePage()),
     GoRoute(path: '/map', builder: (context, state) => const GeoPage()),
+    GoRoute(path: '/map25d', builder: (context, state) => const Campus25dPage()),
     GoRoute(
       path: '/facultad/:lugar',
       builder: (context, state) => FacultadPage(

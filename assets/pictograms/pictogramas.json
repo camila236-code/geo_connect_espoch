@@ -51,5 +51,18 @@
   { "id": "p43", "etiqueta": "Estacionamiento", "categoria": "transporte", "asset": "assets/pictograms/estacionamiento.png", "color": "#6D4C41" },
 
   { "id": "p44", "etiqueta": "Profesor", "categoria": "personas", "asset": "assets/pictograms/profesor.png", "color": "#3949AB" },
-  { "id": "p45", "etiqueta": "Compañero", "categoria": "personas", "asset": "assets/pictograms/companero.png", "color": "#5C6BC0" }
+  { "id": "p45", "etiqueta": "Compañero", "categoria": "personas", "asset": "assets/pictograms/companero.png", "color": "#5C6BC0" },
+
+  { "id": "p46", "etiqueta": "Telemática", "categoria": "fie", "asset": "assets/pictograms/telematica.png", "color": "#00897B" },
+  { "id": "p47", "etiqueta": "Lab. de Redes", "categoria": "fie", "asset": "assets/pictograms/lab_redes.png", "color": "#0277BD" },
+  { "id": "p48", "etiqueta": "Lab. de Robótica", "categoria": "fie", "asset": "assets/pictograms/lab_robotica.png", "color": "#5E35B1" },
+  { "id": "p49", "etiqueta": "Lab. de Electrónica", "categoria": "fie", "asset": "assets/pictograms/lab_electronica.png", "color": "#3949AB" },
+  { "id": "p50", "etiqueta": "Lab. de Software", "categoria": "fie", "asset": "assets/pictograms/lab_software.png", "color": "#1E88E5" },
+  { "id": "p51", "etiqueta": "Lab. Diseño Gráfico", "categoria": "fie", "asset": "assets/pictograms/lab_diseno.png", "color": "#D81B60" },
+  { "id": "p52", "etiqueta": "DTIC", "categoria": "fie", "asset": "assets/pictograms/dtic.png", "color": "#00695C" },
+  { "id": "p53", "etiqueta": "DESITEL", "categoria": "fie", "asset": "assets/pictograms/desitel.png", "color": "#00838F" },
+  { "id": "p54", "etiqueta": "Decanato FIE", "categoria": "fie", "asset": "assets/pictograms/decanato_fie.png", "color": "#455A64" },
+  { "id": "p55", "etiqueta": "Sala de Profesores", "categoria": "fie", "asset": "assets/pictograms/sala_profesores.png", "color": "#546E7A" },
+  { "id": "p56", "etiqueta": "Cafetería FIE", "categoria": "fie", "asset": "assets/pictograms/cafeteria_fie.png", "color": "#EF6C00" },
+  { "id": "p57", "etiqueta": "Auditorio FIE", "categoria": "fie", "asset": "assets/pictograms/auditorio_fie.png", "color": "#6A1B9A" }
 ]

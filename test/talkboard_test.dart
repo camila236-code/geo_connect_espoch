@@ -7,7 +7,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: TalkBoardPage()));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('45 pictogramas'), findsOneWidget);
+    expect(find.textContaining('57 pictogramas'), findsOneWidget);
     expect(find.text('Todas'), findsOneWidget);
     expect(find.text('Saludos'), findsOneWidget);
     expect(find.text('Hola'), findsOneWidget);
@@ -17,6 +17,23 @@ void main() {
 
     expect(find.text('Sí'), findsOneWidget);
     expect(find.text('Hola'), findsNothing);
+  });
+
+  testWidgets('Frase rápida y categoría Áreas FIE funcionan', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: TalkBoardPage()));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('¿Dónde está Telemática?'));
+    await tester.pump();
+    expect(find.text('¿Dónde está Telemática?'), findsNWidgets(2));
+    expect(find.text('Mapa 2.5D'), findsOneWidget);
+
+    await tester.tap(find.text('Áreas FIE'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Telemática'), findsOneWidget);
+    expect(find.text('Lab. de Redes'), findsOneWidget);
   });
 
   testWidgets('Arma frase, quita el último y borra todo', (tester) async {

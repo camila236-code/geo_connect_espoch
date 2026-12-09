@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -161,5 +162,17 @@ void main() {
     await tester.tap(find.text('P1-3'));
     await tester.pumpAndSettle();
     expect(find.text('Ver todos los pasos'), findsOneWidget);
+  });
+
+  test('Los assets GeoJSON 2.5D del campus y FIE existen y son válidos', () {
+    final campusFile = File('assets/gis/campus_buildings.geojson');
+    final fieFile = File('assets/gis/fie_aulas_all.geojson');
+    expect(campusFile.existsSync(), isTrue);
+    expect(fieFile.existsSync(), isTrue);
+
+    final campus = jsonDecode(campusFile.readAsStringSync()) as Map<String, dynamic>;
+    final fie = jsonDecode(fieFile.readAsStringSync()) as Map<String, dynamic>;
+    expect((campus['features'] as List).length, 149);
+    expect((fie['features'] as List).length, 29);
   });
 }

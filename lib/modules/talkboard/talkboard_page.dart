@@ -39,6 +39,8 @@ class _TalkBoardPageState extends State<TalkBoardPage> {
     Pictograma(id: 'p08', etiqueta: 'Sí', categoria: 'respuestas', asset: 'assets/pictograms/si.png', color: Color(0xFF8BC34A)),
     Pictograma(id: 'p09', etiqueta: 'No', categoria: 'respuestas', asset: 'assets/pictograms/no.png', color: Color(0xFFE91E63)),
     Pictograma(id: 'p22', etiqueta: 'Dolor', categoria: 'salud', asset: 'assets/pictograms/dolor.png', color: Color(0xFFFF5722)),
+    Pictograma(id: 'p46', etiqueta: 'Telemática', categoria: 'fie', asset: 'assets/pictograms/telematica.png', color: Color(0xFF00897B)),
+    Pictograma(id: 'p47', etiqueta: 'Lab. de Redes', categoria: 'fie', asset: 'assets/pictograms/lab_redes.png', color: Color(0xFF0277BD)),
   ];
 
   static const Map<String, String> _nombresCategorias = {
@@ -57,7 +59,15 @@ class _TalkBoardPageState extends State<TalkBoardPage> {
     'accesibilidad': 'Accesibilidad',
     'transporte': 'Transporte',
     'personas': 'Personas',
+    'fie': 'Áreas FIE',
   };
+
+  static const List<String> _frasesRapidas = [
+    '¿Dónde está Telemática?',
+    'Busco el Lab. de Redes',
+    'Necesito ayuda, por favor',
+    'No entiendo, repite más despacio',
+  ];
 
   @override
   void initState() {
@@ -84,6 +94,9 @@ class _TalkBoardPageState extends State<TalkBoardPage> {
 
   List<String> get _categorias {
     final unicas = <String>[_categoriaTodas];
+    if (_catalogo.any((p) => p.categoria == 'fie')) {
+      unicas.add('fie');
+    }
     for (final p in _catalogo) {
       if (!unicas.contains(p.categoria)) {
         unicas.add(p.categoria);
@@ -188,18 +201,56 @@ class _TalkBoardPageState extends State<TalkBoardPage> {
       case 'p44':
       case 'p45':
         return Icons.person_outline;
+      case 'p46':
+        return Icons.hub_outlined;
+      case 'p47':
+        return Icons.router_outlined;
+      case 'p48':
+        return Icons.precision_manufacturing_outlined;
+      case 'p49':
+        return Icons.memory_outlined;
+      case 'p50':
+        return Icons.code_outlined;
+      case 'p51':
+        return Icons.palette_outlined;
+      case 'p52':
+      case 'p53':
+        return Icons.dns_outlined;
+      case 'p54':
+        return Icons.account_balance_outlined;
+      case 'p55':
+        return Icons.groups_outlined;
+      case 'p56':
+        return Icons.local_cafe_outlined;
+      case 'p57':
+        return Icons.theater_comedy_outlined;
       default:
         return Icons.chat_bubble_outline;
     }
   }
 
+  String? _fraseRapidaActiva;
+
   Future<void> _agregar(Pictograma pictograma) async {
-    setState(() => _frase.add(pictograma));
+    setState(() {
+      _fraseRapidaActiva = null;
+      _frase.add(pictograma);
+    });
     try {
       await _tts.hablar(pictograma.etiqueta);
     } catch (_) {
       // Ignora si TTS no está disponible en el entorno (p. ej. pruebas).
     }
+  }
+
+  Future<void> _usarFraseRapida(String texto) async {
+    setState(() {
+      _frase.clear();
+      _fraseRapidaActiva = texto;
+    });
+    try {
+      await _tts.hablar(texto);
+    } catch (_) {}
   }
 
   void _quitarEn(int indice) {
@@ -213,7 +264,10 @@ class _TalkBoardPageState extends State<TalkBoardPage> {
   }
 
   void _borrar() {
-    setState(() => _frase.clear());
+    setState(() {
+      _frase.clear();
+      _fraseRapidaActiva = null;
+    });
   }
 
   Future<void> _detener() async {
@@ -223,13 +277,14 @@ class _TalkBoardPageState extends State<TalkBoardPage> {
   }
 
   Future<void> _reproducir() async {
-    if (_frase.isEmpty) {
+    final texto = _fraseRapidaActiva ??
+        (_frase.isEmpty ? '' : _frase.map((p) => p.etiqueta).join(' '));
+    if (texto.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Primero elige un pictograma')),
       );
       return;
     }
-    final texto = _frase.map((p) => p.etiqueta).join(' ');
     try {
       await _tts.hablar(texto);
     } catch (_) {
@@ -249,9 +304,16 @@ class _TalkBoardPageState extends State<TalkBoardPage> {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final textoFrase = _frase.isEmpty
-        ? 'Toca los pictogramas para formar una frase'
-        : _frase.map((p) => p.etiqueta).join(' ');
+    final tieneContenido = _frase.isNotEmpty || _fraseRapidaActiva != null;
+    final textoFrase = _fraseRapidaActiva ??
+        (_frase.isEmpty
+            ? 'Toca los pictogramas para formar una frase'
+            : _frase.map((p) => p.etiqueta).join(' '));
+    final mencionaLugarFie = _frase.any(
+          (p) => p.categoria == 'fie' || p.categoria == 'campus',
+        ) ||
+        (_fraseRapidaActiva?.contains('Telemática') ?? false) ||
+        (_fraseRapidaActiva?.contains('Redes') ?? false);
     final filtrados = _pictogramasFiltrados;
 
     return Scaffold(
@@ -342,7 +404,7 @@ class _TalkBoardPageState extends State<TalkBoardPage> {
                   ),
                 ),
                 OutlinedButton.icon(
-                  onPressed: _frase.isEmpty ? null : _detener,
+                  onPressed: tieneContenido ? _detener : null,
                   icon: const Icon(Icons.stop_circle_outlined),
                   label: const Text('Detener'),
                   style: OutlinedButton.styleFrom(
@@ -358,17 +420,44 @@ class _TalkBoardPageState extends State<TalkBoardPage> {
                   ),
                 ),
                 OutlinedButton.icon(
-                  onPressed: _frase.isEmpty ? null : _borrar,
+                  onPressed: tieneContenido ? _borrar : null,
                   icon: const Icon(Icons.delete_outline),
                   label: const Text('Borrar'),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(0, 48),
                   ),
                 ),
+                if (mencionaLugarFie)
+                  FilledButton.tonalIcon(
+                    onPressed: () => context.push('/map25d'),
+                    icon: const Icon(Icons.layers_outlined),
+                    label: const Text('Mapa 2.5D'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 48),
+                    ),
+                  ),
               ],
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
+          SizedBox(
+            height: 40,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: _frasesRapidas.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final frase = _frasesRapidas[index];
+                return ActionChip(
+                  avatar: const Icon(Icons.bolt_outlined, size: 16),
+                  label: Text(frase),
+                  onPressed: () => _usarFraseRapida(frase),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 4),
           SizedBox(
             height: 48,
             child: ListView.separated(
