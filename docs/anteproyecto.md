@@ -227,7 +227,7 @@ Se solicitará consentimiento informado verbal para las pruebas de uso. No se re
 - Aulas, laboratorios y espacios de la FIE para pruebas de orientación.
 - Biblioteca y acceso a bases de datos académicas.
 - Red inalámbrica institucional y acceso a internet.
-- Planos de evacuación del edificio FIE (planta baja y segundo piso).
+- Planos de evacuación del edificio FIE (planta baja y segundo piso) y plano arquitectónico del primer piso.
 
 ### 5.2.2 Materiales
 
