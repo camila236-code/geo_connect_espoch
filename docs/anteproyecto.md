@@ -36,7 +36,7 @@ Ing. María Gabriela Moyano Jácome
 
 **Geo Connect ESPOCH: aplicación móvil de comunicación, orientación y asistencia inclusiva en el campus de la ESPOCH.**
 
-Aplicación Android desarrollada en Flutter que reúne, en una sola instalación, comunicación asistida mediante pictogramas y voz, dictado de voz a texto, orientación en el campus con navegación interior en la Facultad de Informática y Electrónica (FIE), solicitud de ayuda con ubicación y configuración de accesibilidad.
+Aplicación Android desarrollada en Flutter que reúne, en una sola instalación, comunicación asistida mediante **57 pictogramas (incluyendo 12 áreas de la FIE)** y voz, dictado de voz a texto, orientación en el campus con **mapa 2.5D (MapLibre GL)**, **escáner QR de ubicación por bloque** y navegación interior en la Facultad de Informática y Electrónica (FIE) con planos de los tres pisos, solicitud de ayuda con ubicación y configuración de accesibilidad.
 
 # 2. Líneas y programas de investigación - ESPOCH-FIE-TELEMÁTICA
 
@@ -172,7 +172,7 @@ Flutter es un framework de código abierto para construir aplicaciones multiplat
 4.1 Arquitectura general y estructura de módulos
 4.2 TalkBoard Connect: pictogramas y voz
 4.3 Voz a texto
-4.4 GeoESPOCH: mapa, bloques, ingresos y planos
+4.4 GeoESPOCH: mapa 2D/2.5D (MapLibre), bloques, escáner QR, ingresos y planos (PB, P1 y P2)
 4.5 Alertas y cola sin conexión
 4.6 Configuración y accesibilidad
 
@@ -237,7 +237,8 @@ Se solicitará consentimiento informado verbal para las pruebas de uso. No se re
 | Teléfonos Android | Pruebas en dispositivo real |
 | Emulador Android (API 34) | Pruebas automatizadas y capturas |
 | Flutter, Dart y Android SDK | Desarrollo de la aplicación |
-| OpenStreetMap y `flutter_map` | Cartografía base |
+| OpenStreetMap, `flutter_map`, `maplibre_gl` y `mobile_scanner` | Cartografía base, extrusión 2.5D por piso y escáner QR |
+| Planos CAD (`fichas fie.dxf`) y PostGIS/Supabase | Extracción de 149 edificios y 29 espacios FIE en GeoJSON |
 | Firebase (Firestore y FCM) | Alertas y notificaciones |
 | Repositorio GitHub | Control de versiones y trabajo colaborativo |
 
