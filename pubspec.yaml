@@ -76,6 +76,7 @@ flutter:
   # Catálogo de pictogramas de TalkBoard Connect (ver docs/voz-accesibilidad.md).
   # Los PNG referenciados en pictogramas.json aún no existen: ver nota de assets pendientes.
   assets:
+    - assets/branding/
     - assets/pictograms/
     # Planos de evacuación de la FIE (ver docs/geo.md).
     - assets/planos/

@@ -5,17 +5,37 @@
 ## 1. Árbol de widgets y rutas
 
 ```text
-GeoConnectApp (MaterialApp.router)
+GeoConnectApp (MaterialApp.router, tema en lib/theme/app_theme.dart)
 └─ GoRouter
-   ├─ /home        → HomeMenu (5 botones grandes)
+   ├─ /home        → HomeMenu (encabezado de marca + 5 módulos + accesos rápidos)
    ├─ /talkboard   → TalkBoardPage (cuadrícula + frase + TTS)
-   ├─ /voice       → VoicePage (STT, pendiente Gabriela Arcos)
-   ├─ /map         → GeoPage (OSM, pendiente Luis Vizuete)
-   ├─ /help        → AlertsPage (Firebase, pendiente Luis Vizuete)
-   └─ /settings    → SettingsPage (preferencias)
+   ├─ /voice       → VoicePage (STT)
+   ├─ /map         → GeoPage (OSM)
+   ├─ /map25d      → Campus25dPage (MapLibre)
+   ├─ /qr          → QrScannerPage (bloque y piso)
+   ├─ /facultad/:lugar            → FacultadPage (bloques de la FIE)
+   ├─ /facultad/:lugar/planos     → PlanosFiePage (PB, P1, P2)
+   ├─ /bloque/:id                 → EdificioPage (aulas del bloque)
+   ├─ /bloque/:id/aula/:aulaId    → AulaDetallePage (pasos)
+   ├─ /bloque/:id/ingreso/:id     → IngresoPage (galería)
+   ├─ /help        → AlertsPage
+   └─ /settings    → SettingsPage
 ```
 
-## 2. Modelo de pictograma
+## 2. Identidad visual
+
+**Archivos:** `lib/theme/app_theme.dart`, `assets/branding/`.
+
+- Color institucional **teal** (`#00695C`) con acento cian (`#26C6DA`) y un acento por
+  módulo; el resto del sistema es neutro para no competir con el contenido.
+- Tipografía del sistema (Roboto), títulos en `w700`, cuerpo con altura de línea 1.35.
+- Tarjetas de 20 dp de radio, borde `#D8E0DE`, sin elevación; botones de 16 dp y 52 dp de alto.
+- **Marca:** pin de mapa con rosa de los vientos. `logo.png` (icono de app y encabezado),
+  `logo_mark.png` (marca blanca para fondos oscuros) y splash teal con la marca al centro.
+- Icono de lanzador generado en todos los `mipmap-*`; etiqueta de Android:
+  “Geo Connect ESPOCH”.
+
+## 3. Modelo de pictograma
 
 ```dart
 class Pictograma {
@@ -48,7 +68,7 @@ class Pictograma {
 ]
 ```
 
-## 3. Código de referencia
+## 4. Código de referencia
 
 El archivo `lib/modules/talkboard/talkboard_page.dart` implementa:
 
@@ -57,7 +77,7 @@ El archivo `lib/modules/talkboard/talkboard_page.dart` implementa:
 - botón **Reproducir frase** usando `flutter_tts`;
 - botón **Borrar** y control de errores de TTS.
 
-## 4. Checklist de accesibilidad
+## 5. Checklist de accesibilidad
 
 - [x] Botones táctiles ≥ 48 dp.
 - [x] `Semantics` con etiqueta en cada botón del menú.
@@ -67,7 +87,7 @@ El archivo `lib/modules/talkboard/talkboard_page.dart` implementa:
 - [ ] Modo alto contraste (pendiente Configuración).
 - [ ] Auditoría con TalkBack (pendiente Gabriela Arcos).
 
-## 5. Pruebas de widget sugeridas
+## 6. Pruebas de widget sugeridas
 
 1. Tocar 3 pictogramos → la frase contiene las 3 etiquetas en orden.
 2. Tocar “Borrar” → la frase queda vacía.

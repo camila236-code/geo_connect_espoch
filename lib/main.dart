@@ -11,6 +11,7 @@ import 'package:geo_connect_espoch/modules/geo/qr_scanner_page.dart';
 import 'package:geo_connect_espoch/modules/settings/settings_page.dart';
 import 'package:geo_connect_espoch/modules/talkboard/talkboard_page.dart';
 import 'package:geo_connect_espoch/modules/voice/voice_page.dart';
+import 'package:geo_connect_espoch/theme/app_theme.dart';
 import 'package:geo_connect_espoch/widgets/home_menu.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -80,10 +81,7 @@ class GeoConnectApp extends StatelessWidget {
     return MaterialApp.router(
       title: 'Geo Connect ESPOCH',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
-        useMaterial3: true,
-      ),
+      theme: buildAppTheme(),
       routerConfig: _router,
     );
   }
