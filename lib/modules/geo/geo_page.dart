@@ -6,6 +6,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:geo_connect_espoch/models/lugar.dart';
 import 'package:geo_connect_espoch/modules/geo/datos_aulas.dart';
 import 'package:geo_connect_espoch/modules/geo/datos_campus.dart';
+import 'package:geo_connect_espoch/modules/geo/offline_tiles.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,6 +22,7 @@ class GeoPage extends StatefulWidget {
 class _GeoPageState extends State<GeoPage> {
   final MapController _mapController = MapController();
   late final StreamSubscription<List<ConnectivityResult>> _conectividadSub;
+  static final TileProvider _teselas = TeselasCampus();
 
   LatLng _centro = centroCampus;
   LatLng? _miUbicacion;
@@ -258,24 +260,13 @@ class _GeoPageState extends State<GeoPage> {
             mapController: _mapController,
             options: MapOptions(
               initialCenter: _centro,
-              initialZoom: 15,
+              initialZoom: 16.5,
             ),
             children: [
               TileLayer(
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                 userAgentPackageName: 'com.example.geo_connect_espoch',
-              ),
-              PolylineLayer(
-                polylines: [
-                  for (final ruta in rutasCampus)
-                    Polyline(
-                      points: ruta.puntos,
-                      color: Colors.teal,
-                      strokeWidth: 5,
-                      borderStrokeWidth: 1,
-                      borderColor: Colors.white,
-                    ),
-                ],
+                tileProvider: _teselas,
               ),
               MarkerLayer(markers: _construirMarcadores()),
             ],
@@ -293,7 +284,7 @@ class _GeoPageState extends State<GeoPage> {
                 child: Semantics(
                   label: _enLinea
                       ? 'Conectado a la red'
-                      : 'Sin red. El mapa puede no actualizarse',
+                      : 'Sin red. Usando el mapa guardado del campus',
                   child: Row(
                     children: [
                       Icon(
@@ -305,7 +296,7 @@ class _GeoPageState extends State<GeoPage> {
                         child: Text(
                           _enLinea
                               ? 'En línea · toca un marcador para ver el lugar'
-                              : 'Sin red · el mapa puede no actualizarse',
+                              : 'Sin red · mapa del campus guardado en el teléfono',
                         ),
                       ),
                     ],

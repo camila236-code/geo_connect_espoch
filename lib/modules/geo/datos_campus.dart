@@ -1,79 +1,53 @@
 import 'package:geo_connect_espoch/models/lugar.dart';
 import 'package:latlong2/latlong.dart';
 
-// EJEMPLO - VALIDAR: coordenadas aproximadas de Riobamba. Confirmar en campo
-// antes de publicar. El centro aproximado del campus es LatLng(-1.2406, -78.5250).
-final LatLng centroCampus = LatLng(-1.2406, -78.5250);
+// Coordenadas tomadas del plano CAD institucional (assets/gis/campus_buildings.geojson),
+// centroide de cada huella. No se inventan ubicaciones: si un edificio cambia,
+// se vuelve a exportar el GeoJSON.
+
+/// Centro del área de la FIE (no del campus completo), para abrir el mapa
+/// directamente donde el usuario tiene sus clases.
+final LatLng centroCampus = LatLng(-1.6557, -78.6761);
 
 final List<Lugar> lugaresCampus = [
   Lugar(
     nombre: 'Facultad de Informática y Electrónica',
     categoria: 'Facultad',
-    ubicacion: LatLng(-1.2409, -78.5238),
-    descripcion: 'EJEMPLO - VALIDAR: sede de las carreras de Telemática y afines.',
-    accesible: 'Parcial',
+    ubicacion: LatLng(-1.656077, -78.675740),
+    descripcion:
+        'Edificio principal de la FIE según el plano institucional. '
+        'Desde aquí se accede a los bloques con aulas y laboratorios.',
+    accesible: 'Por validar',
   ),
   Lugar(
-    nombre: 'Biblioteca Central',
-    categoria: 'Servicio',
-    ubicacion: LatLng(-1.2402, -78.5256),
-    descripcion: 'EJEMPLO - VALIDAR: sala de estudio y préstamo de libros.',
-    accesible: 'Sí',
-  ),
-  Lugar(
-    nombre: 'Aulas Bloque A',
+    nombre: 'Aulas de la FIE',
     categoria: 'Aulas',
-    ubicacion: LatLng(-1.2415, -78.5244),
-    descripcion: 'EJEMPLO - VALIDAR: aulas de clases generales.',
-    accesible: 'Sí',
+    ubicacion: LatLng(-1.655480, -78.676231),
+    descripcion:
+        'Bloque de aulas de la Facultad de Informática y Electrónica.',
+    accesible: 'Por validar',
   ),
   Lugar(
-    nombre: 'Comedor Universitario',
-    categoria: 'Servicio',
-    ubicacion: LatLng(-1.2398, -78.5241),
-    descripcion: 'EJEMPLO - VALIDAR: servicio de alimentación.',
-    accesible: 'Sí',
+    nombre: 'Laboratorio de Industria 4.0 y Robótica',
+    categoria: 'Laboratorio',
+    ubicacion: LatLng(-1.655716, -78.676606),
+    descripcion:
+        'Laboratorio de la FIE para prácticas de automatización y robótica.',
+    accesible: 'Por validar',
   ),
   Lugar(
-    nombre: 'Administración / Rectorado',
-    categoria: 'Administrativo',
-    ubicacion: LatLng(-1.2405, -78.5263),
-    descripcion: 'EJEMPLO - VALIDAR: oficinas administrativas principales.',
-    accesible: 'Parcial',
+    nombre: 'Laboratorio de Diseño Gráfico',
+    categoria: 'Laboratorio',
+    ubicacion: LatLng(-1.655230, -78.676530),
+    descripcion: 'Laboratorio de diseño gráfico de la FIE.',
+    accesible: 'Por validar',
+  ),
+  Lugar(
+    nombre: 'Laboratorios de Mecánica (FIE)',
+    categoria: 'Laboratorio',
+    ubicacion: LatLng(-1.656781, -78.675535),
+    descripcion:
+        'Edificio de laboratorios compartido con la Facultad de Mecánica.',
+    accesible: 'Por validar',
   ),
 ];
-
-/// Rutas peatonales de ejemplo. Confirmar trazado real en campo.
-final List<RutaCampus> rutasCampus = [
-  RutaCampus(
-    nombre: 'Entrada → Facultad de Informática',
-    puntos: [
-      LatLng(-1.2419, -78.5255),
-      LatLng(-1.2414, -78.5248),
-      LatLng(-1.2410, -78.5242),
-      LatLng(-1.2409, -78.5238),
-    ],
-    accesible: 'Parcial',
-  ),
-  RutaCampus(
-    nombre: 'Facultad → Biblioteca Central',
-    puntos: [
-      LatLng(-1.2409, -78.5238),
-      LatLng(-1.2406, -78.5246),
-      LatLng(-1.2402, -78.5256),
-    ],
-    accesible: 'Sí',
-  ),
-];
-
-class RutaCampus {
-  const RutaCampus({
-    required this.nombre,
-    required this.puntos,
-    required this.accesible,
-  });
-
-  final String nombre;
-  final List<LatLng> puntos;
-  final String accesible;
-}

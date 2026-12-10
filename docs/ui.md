@@ -35,7 +35,16 @@ GeoConnectApp (MaterialApp.router, tema en lib/theme/app_theme.dart)
 - Icono de lanzador generado en todos los `mipmap-*`; etiqueta de Android:
   “Geo Connect ESPOCH”.
 
-## 3. Modelo de pictograma
+## 3. Accesibilidad aplicada
+
+- **Configuración → Alto contraste** y **Tamaño de texto (0.9x–1.6x)** se guardan con
+  Hive (`lib/theme/ajustes.dart`) y se aplican en vivo a toda la app mediante
+  `MediaQuery.textScaler` y una variante de alto contraste del tema.
+- Objetivos táctiles mínimos de 48 dp (78 dp en las tarjetas del menú).
+- El mapa usa teselas locales (`assets/tiles/`) para la zona del campus, así que
+  sigue visible sin conexión.
+
+## 4. Modelo de pictograma
 
 ```dart
 class Pictograma {
@@ -68,7 +77,7 @@ class Pictograma {
 ]
 ```
 
-## 4. Código de referencia
+## 5. Código de referencia
 
 El archivo `lib/modules/talkboard/talkboard_page.dart` implementa:
 
@@ -77,7 +86,7 @@ El archivo `lib/modules/talkboard/talkboard_page.dart` implementa:
 - botón **Reproducir frase** usando `flutter_tts`;
 - botón **Borrar** y control de errores de TTS.
 
-## 5. Checklist de accesibilidad
+## 6. Checklist de accesibilidad
 
 - [x] Botones táctiles ≥ 48 dp.
 - [x] `Semantics` con etiqueta en cada botón del menú.
@@ -87,7 +96,7 @@ El archivo `lib/modules/talkboard/talkboard_page.dart` implementa:
 - [ ] Modo alto contraste (pendiente Configuración).
 - [ ] Auditoría con TalkBack (pendiente Gabriela Arcos).
 
-## 6. Pruebas de widget sugeridas
+## 7. Pruebas de widget sugeridas
 
 1. Tocar 3 pictogramos → la frase contiene las 3 etiquetas en orden.
 2. Tocar “Borrar” → la frase queda vacía.

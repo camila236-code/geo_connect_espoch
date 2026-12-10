@@ -20,26 +20,26 @@ Archivos:
 
 ## 2. Inventario de lugares
 
-> **EJEMPLO - VALIDAR**: coordenadas aproximadas del campus (Riobamba). Confirmar en campo con GPS antes de la entrega final.
+Las coordenadas provienen del plano CAD institucional
+(`assets/gis/campus_buildings.geojson`): son el centroide de la huella real de cada
+edificio de la FIE, no valores aproximados. La accesibilidad física queda marcada
+como **por validar** hasta recorrer los edificios.
 
 | Lugar | Categoría | Latitud | Longitud | Accesible |
 |---|---|---|---|---|
-| Facultad de Informática y Electrónica | Facultad | -1.2409 | -78.5238 | Parcial |
-| Biblioteca Central | Servicio | -1.2402 | -78.5256 | Sí |
-| Aulas Bloque A | Aulas | -1.2415 | -78.5244 | Sí |
-| Comedor Universitario | Servicio | -1.2398 | -78.5241 | Sí |
-| Administración / Rectorado | Administrativo | -1.2405 | -78.5263 | Parcial |
+| Facultad de Informática y Electrónica | Facultad | -1.656077 | -78.675740 | Por validar |
+| Aulas de la FIE | Aulas | -1.655480 | -78.676231 | Por validar |
+| Laboratorio de Industria 4.0 y Robótica | Laboratorio | -1.655716 | -78.676606 | Por validar |
+| Laboratorio de Diseño Gráfico | Laboratorio | -1.655230 | -78.676530 | Por validar |
+| Laboratorios de Mecánica (FIE) | Laboratorio | -1.656781 | -78.675535 | Por validar |
 
-Centro aproximado del mapa: `LatLng(-1.2406, -78.5250)`.
+Centro del mapa: `LatLng(-1.6557, -78.6761)` (área de la FIE).
 
 ## 3. Rutas peatonales
 
-| Ruta | Puntos (EJEMPLO - VALIDAR) | Accesible |
-|---|---|---|
-| Entrada → Facultad de Informática | 4 puntos desde `-1.2419, -78.5255` hasta la facultad | Parcial |
-| Facultad → Biblioteca Central | 3 puntos desde la facultad hasta la biblioteca | Sí |
-
-Las rutas se dibujan con `PolylineLayer` sobre OSM. El trazado real (rampas, escalones, obstáculos) debe verificarse en campo.
+No se dibujan rutas inventadas sobre el plano. La orientación exterior se resuelve
+con los marcadores de edificios y el mapa; la navegación interior se explica paso a
+paso dentro de cada bloque (sección 7).
 
 ## 4. Permisos y errores
 
@@ -50,9 +50,15 @@ Las rutas se dibujan con `PolylineLayer` sobre OSM. El trazado real (rampas, esc
 
 ## 5. Estrategia offline
 
-- Los tiles de OSM se sirven desde la red; sin conexión el mapa puede no actualizarse.
-- Se muestra un indicador de-red en la parte superior con `connectivity_plus`.
-- **Pendiente:** caché de tiles y de datos del campus con Hive/SQLite, TTL y política de expiración.
+- **Teselas del campus incluidas en la app:** `assets/tiles/` guarda una instantánea de
+  OpenStreetMap (zoom 14–19) del área del campus y la FIE, con nombres planos
+  `z_x_y.png`. `TeselasCampus`
+  (`lib/modules/geo/offline_tiles.dart`) lee primero el archivo local y solo usa la red
+  fuera de esa zona, así que el mapa se ve completo sin conexión.
+- El mapa 2.5D dibuja los edificios desde GeoJSON local; si no hay red queda el fondo
+  neutro con las volumetrías, sin depender del servicio de teselas.
+- Se muestra un indicador de red en la parte superior con `connectivity_plus`.
+- **Pendiente:** actualización periódica de la instantánea y caché de datos vivos.
 
 ## 6. Accesibilidad
 
@@ -171,10 +177,10 @@ normalizados verificados en campo.
 
 ## 8. Pendientes para F3/F4
 
-1. Verificar coordenadas, rutas y recorridos interiores en campo.
-2. Implementar caché offline real (no solo el aviso).
-3. Cálculo automático de rutas (OSRM/GraphHopper) o polylíneas definitivas.
-4. Incorporar los planos faltantes (primer piso) y, si se verifican en campo, los puntos
+1. Verificar en campo la accesibilidad de cada edificio (hoy figura "por validar").
+2. Actualizar la instantánea de teselas cuando cambie el campus.
+3. Cálculo automático de rutas (OSRM/GraphHopper) si se decide incorporarlo.
+4. Incorporar fotos reales de ingresos y, si se verifican en campo, los puntos
    normalizados para dibujar la ruta.
 5. Auditoría con TalkBack y prueba en dispositivo real.
 6. Integrar el módulo con Alertas para adjuntar la ubicación a la solicitud de ayuda.

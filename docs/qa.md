@@ -51,12 +51,8 @@ dispositivo real.
 | 6 | Tocar **Borrar** | La frase queda vacía | ✔ | Verificado en `test/talkboard_test.dart` |
 | 7 | Tocar **Reproducir** sin pictogramas | Avisa “Primero elige un pictograma” | ✔ | Verificado en `test/talkboard_test.dart` |
 
-**Revisión de contenido:** ¿los 45 pictogramas del catálogo JSON cubren necesidades básicas? Anotar propuestas:
-
-```
-Catálogo ampliado a 45 pictogramas en pictogramas.json con filtros por categoría,
-chips eliminables, botón "Último" y "Detener". Faltan las imágenes PNG validadas.
-```
+**Revisión de contenido:** el catálogo tiene **57 pictogramas ARASAAC** (CC BY-NC-SA 4.0)
+con imagen real; los créditos están en Configuración y en `docs/creditos.md`.
 
 ### 2.3 Voz a texto
 
@@ -96,7 +92,7 @@ chips eliminables, botón "Último" y "Detener". Faltan las imágenes PNG valida
 | 25 | Abrir el aula P1-3 | Pasos numerados y barra de progreso | ✔ | `docs/evidencia/25_fie_aula_pasos.png` (corregida ruta `/edificio/` → `/bloque/`) |
 | 26 | Tocar **Escuchar** | Se oye el paso en español | ⏳ | Pendiente audio en dispositivo físico |
 | 27 | Avanzar hasta el último paso | Dice “Llegaste…”; **Siguiente** se desactiva | ✔ | `docs/evidencia/27_fie_aula_llegaste.png` |
-| 28 | Activar modo avión | El mapa avisa que no hay red, no se queda en blanco | ⏳ | Pendiente prueba sin red en dispositivo |
+| 28 | Activar modo avión y abrir el mapa | El mapa del campus se sigue viendo con las teselas guardadas y avisa “Sin red” | ✔ | `docs/evidencia/02_mapa_offline.png` |
 
 > GPS y audio: verificar en emulador con `adb emu geo fix` y confirmar en dispositivo.
 

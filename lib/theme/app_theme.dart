@@ -28,7 +28,12 @@ abstract final class AppRadii {
   static const button = 16.0;
 }
 
-ThemeData buildAppTheme() {
+ThemeData buildAppTheme({bool altoContraste = false}) {
+  final fondo = altoContraste ? Colors.white : AppColors.background;
+  final borde = altoContraste ? const Color(0xFF54635F) : AppColors.outline;
+  final textoPrincipal = altoContraste ? Colors.black : AppColors.textPrimary;
+  final textoSecundario = altoContraste ? const Color(0xFF1B2422) : AppColors.textSecondary;
+
   final scheme = ColorScheme.fromSeed(
     seedColor: AppColors.teal,
     primary: AppColors.teal,
@@ -39,41 +44,41 @@ ThemeData buildAppTheme() {
   final base = ThemeData(colorScheme: scheme, useMaterial3: true);
 
   return base.copyWith(
-    scaffoldBackgroundColor: AppColors.background,
+    scaffoldBackgroundColor: fondo,
     textTheme: base.textTheme.copyWith(
       headlineMedium: base.textTheme.headlineMedium?.copyWith(
         fontWeight: FontWeight.w700,
-        color: AppColors.textPrimary,
+        color: textoPrincipal,
         letterSpacing: -0.5,
       ),
       headlineSmall: base.textTheme.headlineSmall?.copyWith(
         fontWeight: FontWeight.w700,
-        color: AppColors.textPrimary,
+        color: textoPrincipal,
       ),
       titleLarge: base.textTheme.titleLarge?.copyWith(
         fontWeight: FontWeight.w700,
-        color: AppColors.textPrimary,
+        color: textoPrincipal,
       ),
       titleMedium: base.textTheme.titleMedium?.copyWith(
         fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
+        color: textoPrincipal,
       ),
       bodyMedium: base.textTheme.bodyMedium?.copyWith(
-        color: AppColors.textSecondary,
+        color: textoSecundario,
         height: 1.35,
       ),
     ),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: AppColors.background,
+    appBarTheme: AppBarTheme(
+      backgroundColor: fondo,
       surfaceTintColor: Colors.transparent,
-      foregroundColor: AppColors.textPrimary,
+      foregroundColor: textoPrincipal,
       centerTitle: true,
       elevation: 0,
       scrolledUnderElevation: 0,
       titleTextStyle: TextStyle(
         fontSize: 19,
         fontWeight: FontWeight.w700,
-        color: AppColors.textPrimary,
+        color: textoPrincipal,
       ),
     ),
     cardTheme: CardThemeData(
@@ -83,11 +88,11 @@ ThemeData buildAppTheme() {
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.card),
-        side: const BorderSide(color: AppColors.outline),
+        side: BorderSide(color: borde, width: altoContraste ? 1.6 : 1),
       ),
     ),
-    dividerTheme: const DividerThemeData(
-      color: AppColors.outline,
+    dividerTheme: DividerThemeData(
+      color: borde,
       thickness: 1,
       space: 1,
     ),
@@ -113,7 +118,7 @@ ThemeData buildAppTheme() {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(48, 52),
-        side: const BorderSide(color: AppColors.outline),
+        side: BorderSide(color: borde),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.button),
         ),
@@ -125,11 +130,11 @@ ThemeData buildAppTheme() {
       fillColor: AppColors.surface,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppRadii.button),
-        borderSide: const BorderSide(color: AppColors.outline),
+        borderSide: BorderSide(color: borde),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppRadii.button),
-        borderSide: const BorderSide(color: AppColors.outline),
+        borderSide: BorderSide(color: borde),
       ),
     ),
     snackBarTheme: const SnackBarThemeData(

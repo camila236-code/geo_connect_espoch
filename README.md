@@ -19,7 +19,7 @@ Entrega académica — **14 de diciembre de 2026**. Asignatura: Redes Inalámbri
 carrera de Telemática.
 
 - `flutter analyze` sin observaciones.
-- `flutter test` en verde (16 pruebas).
+- `flutter test` en verde (22 pruebas).
 - APK debug probado en emulador Android API 34 (`GeoConnect_API_34`); capturas en [`docs/evidencia/`](docs/evidencia/) y registro en [`docs/qa.md`](docs/qa.md).
 - Firebase: el código está listo, pero falta `android/app/google-services.json`; la app
   arranca igual y encola las alertas localmente.
@@ -65,7 +65,11 @@ lib/
     settings/               # accesibilidad
   widgets/                  # menú principal y componentes comunes
 assets/
-  pictograms/               # catálogo de pictogramas (JSON + PNG pendientes)
+  pictograms/               # catálogo + 57 pictogramas ARASAAC (CC BY-NC-SA 4.0)
+  tiles/                    # instantánea OSM del campus (zoom 14-19, uso sin red)
+  branding/                 # logotipo e icono de la app
+  gis/                      # GeoJSON 2.5D del campus y de la FIE
+  planos/                   # planos de los tres pisos de la FIE
 docs/                       # documentación técnica por módulo
 test/                       # pruebas de widget y de datos
 ```

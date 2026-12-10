@@ -482,62 +482,75 @@ class _TalkBoardPageState extends State<TalkBoardPage> {
           Expanded(
             child: GridView.builder(
               padding: const EdgeInsets.all(16),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 124,
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 10,
+                childAspectRatio: 0.92,
               ),
               itemCount: filtrados.length,
               itemBuilder: (context, index) {
                 final pictograma = filtrados[index];
-                final colorTexto = ThemeData.estimateBrightnessForColor(
-                          pictograma.color,
-                        ) ==
-                        Brightness.light
-                    ? Colors.black87
-                    : Colors.white;
+                final fondo = Color.alphaBlend(
+                  pictograma.color.withValues(alpha: 0.10),
+                  Colors.white,
+                );
+                final borde = Color.alphaBlend(
+                  pictograma.color.withValues(alpha: 0.35),
+                  Colors.white,
+                );
 
                 return Semantics(
                   button: true,
                   label: 'Agregar ${pictograma.etiqueta}',
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: pictograma.color,
-                      foregroundColor: colorTexto,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 8,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    onPressed: () => _agregar(pictograma),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Image.asset(
-                          pictograma.asset,
-                          width: 34,
-                          height: 34,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, _, _) => Icon(
-                            _iconoDe(pictograma),
-                            size: 32,
+                  child: ExcludeSemantics(
+                    child: Material(
+                      color: fondo,
+                      borderRadius: BorderRadius.circular(16),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: () => _agregar(pictograma),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: borde, width: 1.2),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Expanded(
+                                child: Image.asset(
+                                  pictograma.asset,
+                                  fit: BoxFit.contain,
+                                  semanticLabel: pictograma.etiqueta,
+                                  errorBuilder: (_, _, _) => Icon(
+                                    _iconoDe(pictograma),
+                                    size: 34,
+                                    color: pictograma.color,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                pictograma.etiqueta,
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  height: 1.15,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF1B2422),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          pictograma.etiqueta,
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 );

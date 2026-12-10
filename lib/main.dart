@@ -11,6 +11,7 @@ import 'package:geo_connect_espoch/modules/geo/qr_scanner_page.dart';
 import 'package:geo_connect_espoch/modules/settings/settings_page.dart';
 import 'package:geo_connect_espoch/modules/talkboard/talkboard_page.dart';
 import 'package:geo_connect_espoch/modules/voice/voice_page.dart';
+import 'package:geo_connect_espoch/theme/ajustes.dart';
 import 'package:geo_connect_espoch/theme/app_theme.dart';
 import 'package:geo_connect_espoch/widgets/home_menu.dart';
 import 'package:go_router/go_router.dart';
@@ -18,6 +19,11 @@ import 'package:material_ui/material_ui.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await AjustesAccesibilidad.instancia.cargar();
+  } catch (_) {
+    // Si Hive no está disponible se usan los valores por defecto.
+  }
   try {
     await Firebase.initializeApp();
   } catch (_) {
@@ -78,11 +84,26 @@ class GeoConnectApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'Geo Connect ESPOCH',
-      debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(),
-      routerConfig: _router,
+    final ajustes = AjustesAccesibilidad.instancia;
+    return AnimatedBuilder(
+      animation: ajustes,
+      builder: (context, _) => MaterialApp.router(
+        title: 'Geo Connect ESPOCH',
+        debugShowCheckedModeBanner: false,
+        theme: buildAppTheme(altoContraste: ajustes.altoContraste),
+        builder: (context, child) {
+          final media = MediaQuery.of(context);
+          return MediaQuery(
+            data: media.copyWith(
+              textScaler: TextScaler.linear(
+                media.textScaler.scale(12) / 12 * ajustes.escalaTexto,
+              ),
+            ),
+            child: child ?? const SizedBox.shrink(),
+          );
+        },
+        routerConfig: _router,
+      ),
     );
   }
 }
