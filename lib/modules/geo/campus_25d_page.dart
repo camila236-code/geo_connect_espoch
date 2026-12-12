@@ -195,7 +195,7 @@ class _Campus25dPageState extends State<Campus25dPage> {
         fillExtrusionColor: [
           'case',
           ['==', ['get', 'is_fie'], true],
-          '#00897B',
+          '#075A35',
           '#94A3B8',
         ],
         fillExtrusionHeight: ['get', 'height_m'],
@@ -466,14 +466,14 @@ class _Campus25dPageState extends State<Campus25dPage> {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    final puedeVolver = context.canPop();
     return Scaffold(
       appBar: AppBar(
         title: const Text('Campus ESPOCH 2.5D'),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          tooltip: 'Volver',
-          onPressed: () =>
-              context.canPop() ? context.pop() : context.go('/home'),
+          icon: Icon(puedeVolver ? Icons.arrow_back : Icons.menu),
+          tooltip: puedeVolver ? 'Volver' : 'Abrir menú principal',
+          onPressed: () => puedeVolver ? context.pop() : context.go('/home'),
         ),
         actions: [
           IconButton(

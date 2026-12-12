@@ -95,6 +95,7 @@ class _GeoPageState extends State<GeoPage> {
   }
 
   List<Marker> _construirMarcadores() {
+    final colores = Theme.of(context).colorScheme;
     final marcadores = <Marker>[
       for (final lugar in lugaresCampus)
         Marker(
@@ -108,7 +109,7 @@ class _GeoPageState extends State<GeoPage> {
               onTap: () => _mostrarLugar(lugar),
               child: Container(
                 decoration: BoxDecoration(
-                  color: Colors.teal,
+                  color: colores.primary,
                   shape: BoxShape.circle,
                   border: Border.all(color: Colors.white, width: 2),
                 ),
@@ -220,12 +221,13 @@ class _GeoPageState extends State<GeoPage> {
 
   @override
   Widget build(BuildContext context) {
+    final colores = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
         title: const Text('GeoESPOCH'),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          tooltip: 'Volver al menú',
+          icon: const Icon(Icons.menu),
+          tooltip: 'Abrir menú principal',
           onPressed: () => context.go('/home'),
         ),
         actions: [
@@ -265,7 +267,7 @@ class _GeoPageState extends State<GeoPage> {
                   for (final ruta in rutasCampus)
                     Polyline(
                       points: ruta.puntos,
-                      color: Colors.teal,
+                      color: colores.primary,
                       strokeWidth: 5,
                       borderStrokeWidth: 1,
                       borderColor: Colors.white,

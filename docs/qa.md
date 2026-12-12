@@ -149,3 +149,18 @@ flutter test
 
 Deben pasar sin observaciones. No reemplazan la prueba visual: confirman lógica, datos y
 assets (incluida la existencia de planos y fotos registradas).
+
+## 6. Barra inferior y servicios académicos (12 de diciembre de 2026)
+
+Validación en `Pixel_API_36` con el APK de depuración.
+
+| Prueba | Resultado |
+|---|---|
+| Inicio con Mapa seleccionado y preferencia de vista | 2.5D sin preferencias guardadas. Ambas vistas verificadas después de cambiar la preferencia y reiniciar la app. |
+| Yankay y eLearning | Android recibió ambos enlaces HTTPS en el navegador. Atrás devolvió al usuario a la pestaña correspondiente. |
+| Calendario académico | Las fechas siguieron visibles con Wi-Fi y datos móviles desactivados. |
+| Cuenta y área segura de la barra | Se revisaron las cinco etiquetas y la selección visible con el texto de Android al 130 %. |
+| Herramientas desde Mapa | Se abrieron TalkBoard, Voz a texto y Alertas. La prueba de Voz a texto denegó el permiso de micrófono. |
+| Aula P1-3 de la FIE y botón Atrás | Se llegó desde el mapa 2D y se volvió al mapa por los niveles anteriores. En una pestaña raíz, Atrás devolvió al usuario al sistema. |
+
+`dart analyze` sin observaciones, 25 pruebas de Flutter aprobadas y APK generado. El acceso con credenciales institucionales queda fuera de esta verificación.

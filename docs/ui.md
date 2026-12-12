@@ -7,13 +7,21 @@
 ```text
 GeoConnectApp (MaterialApp.router)
 └─ GoRouter
+   ├─ /            → Abre el mapa elegido en Configuración (2.5D por defecto)
    ├─ /home        → HomeMenu (5 botones grandes)
    ├─ /talkboard   → TalkBoardPage (cuadrícula + frase + TTS)
    ├─ /voice       → VoicePage (STT, pendiente Gaby)
-   ├─ /map         → GeoPage (OSM, pendiente Anónimo)
+   ├─ /map         → GeoPage (OSM)
+   ├─ /map25d      → Campus25dPage (MapLibre)
+   ├─ /yankay      → Acceso al sistema académico en el navegador
+   ├─ /calendario  → Calendario académico disponible sin conexión
+   ├─ /elearning   → Acceso al aula virtual en el navegador
+   ├─ /cuenta      → Preferencias locales
    ├─ /help        → AlertsPage (Firebase, pendiente Anónimo)
    └─ /settings    → SettingsPage (preferencias)
 ```
+
+Las cinco pestañas comparten una barra Material 3 con **Mapa** en el centro. El verde se usa para las acciones, el rojo para la selección de la barra y el blanco para las superficies. Desde el mapa, el menú principal conserva los accesos a TalkBoard, Voz a texto y Alertas.
 
 ## 2. Modelo de pictograma
 

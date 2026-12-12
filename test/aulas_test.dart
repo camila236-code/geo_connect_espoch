@@ -149,6 +149,9 @@ void main() {
 
   testWidgets('Navegar a la FIE y abrir un aula funciona sin errores',
       (tester) async {
+    final dispatcher = tester.binding.platformDispatcher;
+    dispatcher.defaultRouteNameTestValue = '/home';
+    addTearDown(dispatcher.clearDefaultRouteNameTestValue);
     await tester.pumpWidget(const GeoConnectApp());
     final router = GoRouter.of(tester.element(find.byType(HomeMenu)));
     router.push('/facultad/${Uri.encodeComponent(lugarFie)}');

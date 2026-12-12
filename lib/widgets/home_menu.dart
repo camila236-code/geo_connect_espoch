@@ -6,14 +6,12 @@ class _Opcion {
     required this.titulo,
     required this.subtitulo,
     required this.icono,
-    required this.color,
     required this.ruta,
   });
 
   final String titulo;
   final String subtitulo;
   final IconData icono;
-  final Color color;
   final String ruta;
 }
 
@@ -26,41 +24,37 @@ class HomeMenu extends StatelessWidget {
       titulo: 'TalkBoard Connect',
       subtitulo: 'Comunícate con pictogramas y voz',
       icono: Icons.grid_view_rounded,
-      color: Color(0xFF00897B),
       ruta: '/talkboard',
     ),
     _Opcion(
       titulo: 'Voz a texto',
       subtitulo: 'Dicta y convierte tu voz en texto',
       icono: Icons.mic_none_rounded,
-      color: Color(0xFF1565C0),
       ruta: '/voice',
     ),
     _Opcion(
       titulo: 'GeoESPOCH',
       subtitulo: 'Encuentra edificios y rutas del campus',
       icono: Icons.map_outlined,
-      color: Color(0xFF6A1B9A),
-      ruta: '/map',
+      ruta: '/',
     ),
     _Opcion(
       titulo: 'Alertas',
       subtitulo: 'Pide ayuda con tu ubicación',
       icono: Icons.help_outline_rounded,
-      color: Color(0xFFC62828),
       ruta: '/help',
     ),
     _Opcion(
       titulo: 'Configuración',
-      subtitulo: 'Ajusta texto, contraste y permisos',
+      subtitulo: 'Ajusta el mapa de inicio y la accesibilidad',
       icono: Icons.settings_outlined,
-      color: Color(0xFF455A64),
       ruta: '/settings',
     ),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final colores = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Geo Connect ESPOCH'),
@@ -89,8 +83,12 @@ class HomeMenu extends StatelessWidget {
                     height: 80,
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: opcion.color,
-                        foregroundColor: Colors.white,
+                        backgroundColor: opcion.ruta == '/help'
+                            ? colores.tertiary
+                            : colores.primary,
+                        foregroundColor: opcion.ruta == '/help'
+                            ? colores.onTertiary
+                            : colores.onPrimary,
                         alignment: Alignment.centerLeft,
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         shape: RoundedRectangleBorder(
