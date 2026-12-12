@@ -44,6 +44,26 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+*.apk
+*.aab
+
+# Configuración local de Firebase y variables de entorno
+/android/app/**/google-services.json
+*-firebase-adminsdk-*.json
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Entornos y cachés del pipeline GIS
+/.venv/
+/tools/gis_pipeline/.venv/
+__pycache__/
+.pytest_cache/
+
+# Configuración personal de Claude Code
+/.claude/settings.local.json
+/CLAUDE.local.md
 
 # Widget Preview related
 .widget_preview/
