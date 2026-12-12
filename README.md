@@ -28,7 +28,7 @@ carrera de Telemática.
 
 - Flutter 3.50 (Dart 3.13) o superior.
 - Android SDK con un emulador o dispositivo API 24+.
-- No se generan objetivos iOS, web ni escritorio.
+- La entrega se compila y se prueba en Android. El proyecto de iOS se conserva para una compilación futura.
 
 ## Ejecutar
 
