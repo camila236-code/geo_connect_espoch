@@ -63,6 +63,7 @@ __pycache__/
 
 # Configuración personal de Claude Code
 /.claude/settings.local.json
+/CLAUDE.md
 /CLAUDE.local.md
 
 # Widget Preview related
