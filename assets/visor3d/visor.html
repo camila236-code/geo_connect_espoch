@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Modelo 3D</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #f4eef0; font-family: Roboto, system-ui, sans-serif; }
+  canvas { display: block; touch-action: none; }
+  #pisos { position: fixed; left: 12px; right: 12px; bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  #pisos button { min-width: 56px; min-height: 48px; padding: 0 16px; border-radius: 24px; border: 1px solid #c9a7ad; background: #fff; color: #351d22; font-size: 15px; font-weight: 600; }
+  #pisos button[aria-pressed="true"] { background: #a62230; border-color: #a62230; color: #fff; }
+  #estado { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; color: #351d22; font-size: 16px; }
+</style>
+<script type="importmap">{ "imports": { "three": "./three.module.min.js" } }</script>
+</head>
+<body>
+<div id="estado" role="status">Cargando modelo…</div>
+<div id="pisos" role="group" aria-label="Pisos del edificio"></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from './loaders/GLTFLoader.js';
+import { OrbitControls } from './controls/OrbitControls.js';
+
+const parametros = new URLSearchParams(location.search);
+const archivo = parametros.get('modelo');
+const estado = document.getElementById('estado');
+const panelPisos = document.getElementById('pisos');
+const reducirMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+document.body.prepend(renderer.domElement);
+
+const escena = new THREE.Scene();
+escena.background = new THREE.Color('#f4eef0');
+escena.add(new THREE.HemisphereLight(0xffffff, 0x8d7b7f, 2.2));
+const sol = new THREE.DirectionalLight(0xffffff, 1.6);
+sol.position.set(40, 80, 30);
+escena.add(sol);
+
+const camara = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 2000);
+const controles = new OrbitControls(camara, renderer.domElement);
+controles.enableDamping = !reducirMovimiento;
+controles.maxPolarAngle = Math.PI / 2.05;
+
+// Orden de los pisos según el nombre de los nodos (ver assets/modelos3d/LEEME.md).
+const ordenPisos = [['Planta_baja', 'PB'], ['Primera_planta', 'P1'], ['Segunda_planta', 'P2'], ['Tercera_planta', 'P3']];
+
+function boton(texto, etiqueta, alPulsar) {
+  const b = document.createElement('button');
+  b.textContent = texto;
+  b.setAttribute('aria-label', etiqueta);
+  b.setAttribute('aria-pressed', 'false');
+  b.addEventListener('click', () => {
+    panelPisos.querySelectorAll('button').forEach((o) => o.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', 'true');
+    alPulsar();
+  });
+  panelPisos.append(b);
+  return b;
+}
+
+function encuadrar(objeto) {
+  const caja = new THREE.Box3().setFromObject(objeto);
+  const centro = caja.getCenter(new THREE.Vector3());
+  const tamano = caja.getSize(new THREE.Vector3()).length();
+  // Distancia para que la esfera del modelo entre también a lo ancho en vertical.
+  const mitadFov = THREE.MathUtils.degToRad(camara.fov / 2);
+  const distancia = (tamano / 2) / Math.tan(mitadFov) / Math.min(camara.aspect, 1);
+  controles.target.copy(centro);
+  camara.position.copy(centro).add(new THREE.Vector3(0.6, 0.5, 0.62).normalize().multiplyScalar(distancia));
+  camara.near = tamano / 100;
+  camara.far = tamano * 10;
+  camara.updateProjectionMatrix();
+  controles.update();
+}
+
+if (!archivo || !/^[\w-]+\.glb$/.test(archivo)) {
+  estado.textContent = 'No se indicó un modelo válido.';
+} else {
+  new GLTFLoader().load(`../modelos3d/${archivo}`, (gltf) => {
+    const modelo = gltf.scene;
+    escena.add(modelo);
+    estado.remove();
+
+    const raiz = modelo.children;
+    const cubierta = raiz.find((n) => n.name.endsWith('_Cubierta'));
+    const pisos = ordenPisos
+      .map(([clave, corto]) => [raiz.find((n) => n.name.endsWith(`_${clave}`)), corto, clave])
+      .filter(([nodo]) => nodo);
+
+    const verTodo = () => raiz.forEach((n) => { n.visible = true; });
+    boton('Completo', 'Edificio completo', verTodo).setAttribute('aria-pressed', 'true');
+    pisos.forEach(([, corto, clave], i) => {
+      boton(corto, clave.replace('_', ' '), () => {
+        // Para ver un piso: se oculta la cubierta y los pisos superiores.
+        pisos.forEach(([nodo], j) => { nodo.visible = j <= i; });
+        if (cubierta) cubierta.visible = false;
+      });
+    });
+    encuadrar(modelo);
+  }, undefined, () => {
+    estado.textContent = 'No se pudo cargar el modelo 3D.';
+  });
+}
+
+addEventListener('resize', () => {
+  camara.aspect = innerWidth / innerHeight;
+  camara.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+renderer.setAnimationLoop(() => {
+  controles.update();
+  renderer.render(escena, camara);
+});
+</script>
+</body>
+</html>

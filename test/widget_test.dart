@@ -44,7 +44,7 @@ void main() {
         .groupValue;
 
     await tester.pumpWidget(GeoConnectApp(preferencias: preferencias));
-    expect(seleccionado(), MapaInicio.dosYMedioD);
+    expect(seleccionado(), MapaInicio.tresD);
 
     await tester.runAsync(() async {
       await tester.tap(find.text('Mapa 2D'));

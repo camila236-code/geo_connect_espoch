@@ -523,9 +523,9 @@ class _TalkBoardPageState extends State<TalkBoardPage> {
                 ),
                 if (mencionaLugarFie)
                   FilledButton.tonalIcon(
-                    onPressed: () => context.push('/map25d'),
+                    onPressed: () => context.push('/map3d'),
                     icon: const Icon(Icons.layers_outlined),
-                    label: const Text('Mapa 2.5D'),
+                    label: const Text('Mapa 3D'),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size(0, 48),
                     ),

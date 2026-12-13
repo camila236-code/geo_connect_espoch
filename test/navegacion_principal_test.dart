@@ -39,7 +39,7 @@ void main() {
         ('/elearning', 'eLearning', rojo),
         ('/cuenta', 'Cuenta', rojo),
         ('/cuenta/configuracion', 'Cuenta', rojo),
-        ('/map25d', 'Mapa', rojo),
+        ('/map3d', 'Mapa', rojo),
       ]) {
         await tester.pumpWidget(
           MaterialApp(

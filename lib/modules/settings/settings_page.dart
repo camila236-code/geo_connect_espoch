@@ -76,8 +76,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 enabled: widget.preferencias != null && !_guardandoMapa,
               ),
               RadioListTile<MapaInicio>(
-                value: MapaInicio.dosYMedioD,
-                title: const Text('Mapa 2.5D'),
+                value: MapaInicio.tresD,
+                title: const Text('Mapa 3D'),
                 enabled: widget.preferencias != null && !_guardandoMapa,
               ),
             ],

@@ -211,9 +211,9 @@ class _GeoPageState extends State<GeoPage> {
         acciones: [
           TextButton.icon(
             style: TextButton.styleFrom(foregroundColor: colores.onPrimary),
-            onPressed: () => context.push('/map25d'),
+            onPressed: () => context.push('/map3d'),
             icon: const Icon(Icons.layers_outlined),
-            label: const Text('Mapa 2.5D'),
+            label: const Text('Mapa 3D'),
           ),
         ],
       ),

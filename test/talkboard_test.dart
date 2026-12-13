@@ -29,7 +29,7 @@ void main() {
     await tester.tap(find.text('¿Dónde está Telemática?'));
     await tester.pump();
     expect(find.text('¿Dónde está Telemática?'), findsNWidgets(2));
-    expect(find.text('Mapa 2.5D'), findsOneWidget);
+    expect(find.text('Mapa 3D'), findsOneWidget);
 
     await tester.tap(find.text('Áreas FIE'));
     await tester.pumpAndSettle();

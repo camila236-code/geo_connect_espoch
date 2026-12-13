@@ -2,12 +2,13 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:geo_connect_espoch/modules/alerts/alerta_prueba.dart';
 import 'package:geo_connect_espoch/modules/calendario/calendario_page.dart';
 import 'package:geo_connect_espoch/modules/geo/aula_detalle_page.dart';
-import 'package:geo_connect_espoch/modules/geo/campus_25d_page.dart';
+import 'package:geo_connect_espoch/modules/geo/campus_3d_page.dart';
 import 'package:geo_connect_espoch/modules/geo/edificio_page.dart';
 import 'package:geo_connect_espoch/modules/geo/facultad_page.dart';
 import 'package:geo_connect_espoch/modules/geo/geo_page.dart';
 import 'package:geo_connect_espoch/modules/geo/ingreso_page.dart';
 import 'package:geo_connect_espoch/modules/geo/mapa_inicio.dart';
+import 'package:geo_connect_espoch/modules/geo/modelo3d_page.dart';
 import 'package:geo_connect_espoch/modules/geo/planos_fie_page.dart';
 import 'package:geo_connect_espoch/modules/servicios/portal_page.dart';
 import 'package:geo_connect_espoch/modules/settings/cuenta_page.dart';
@@ -47,6 +48,7 @@ GoRouter _crearRouter(Box<String>? preferencias, AlertaPrueba alerta) =>
           redirect: (context, state) => MapaInicio.leer(preferencias).ruta,
         ),
         GoRoute(path: '/home', redirect: (context, state) => '/'),
+        GoRoute(path: '/map25d', redirect: (context, state) => '/map3d'),
         GoRoute(
           path: '/talkboard',
           builder: (context, state) => const TalkBoardPage(),
@@ -76,8 +78,8 @@ GoRouter _crearRouter(Box<String>? preferencias, AlertaPrueba alerta) =>
             ),
             GoRoute(path: '/map', builder: (context, state) => const GeoPage()),
             GoRoute(
-              path: '/map25d',
-              builder: (context, state) => const Campus25dPage(),
+              path: '/map3d',
+              builder: (context, state) => const Campus3dPage(),
             ),
             GoRoute(
               path: '/elearning',
@@ -165,6 +167,11 @@ GoRouter _crearRouter(Box<String>? preferencias, AlertaPrueba alerta) =>
               ),
             ),
           ],
+        ),
+        GoRoute(
+          path: '/modelo3d/:edificioId',
+          builder: (context, state) =>
+              Modelo3dPage(edificioId: state.pathParameters['edificioId']!),
         ),
         GoRoute(
           path: '/help',
