@@ -1,5 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
-import 'package:geo_connect_espoch/modules/alerts/alerts_page.dart';
+import 'package:geo_connect_espoch/modules/alerts/alerta_prueba.dart';
 import 'package:geo_connect_espoch/modules/calendario/calendario_page.dart';
 import 'package:geo_connect_espoch/modules/geo/aula_detalle_page.dart';
 import 'package:geo_connect_espoch/modules/geo/campus_25d_page.dart';
@@ -10,11 +10,10 @@ import 'package:geo_connect_espoch/modules/geo/ingreso_page.dart';
 import 'package:geo_connect_espoch/modules/geo/mapa_inicio.dart';
 import 'package:geo_connect_espoch/modules/geo/planos_fie_page.dart';
 import 'package:geo_connect_espoch/modules/servicios/portal_page.dart';
-import 'package:geo_connect_espoch/modules/settings/settings_page.dart';
+import 'package:geo_connect_espoch/modules/settings/cuenta_page.dart';
 import 'package:geo_connect_espoch/modules/talkboard/talkboard_page.dart';
 import 'package:geo_connect_espoch/modules/voice/voice_page.dart';
 import 'package:geo_connect_espoch/widgets/barra_principal.dart';
-import 'package:geo_connect_espoch/widgets/home_menu.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,92 +35,144 @@ void main() async {
   runApp(GeoConnectApp(preferencias: preferencias));
 }
 
-GoRouter _crearRouter(Box<String>? preferencias) => GoRouter(
-  initialLocation: '/',
-  routes: [
-    GoRoute(
-      path: '/',
-      redirect: (context, state) => MapaInicio.leer(preferencias).ruta,
-    ),
-    GoRoute(path: '/home', builder: (context, state) => const HomeMenu()),
-    GoRoute(
-      path: '/talkboard',
-      builder: (context, state) => const TalkBoardPage(),
-    ),
-    GoRoute(path: '/voice', builder: (context, state) => const VoicePage()),
-    ShellRoute(
-      builder: (context, state, child) =>
-          BarraPrincipal(rutaActual: state.uri.path, child: child),
+GoRouter _crearRouter(Box<String>? preferencias, AlertaPrueba alerta) =>
+    GoRouter(
+      initialLocation: '/',
       routes: [
         GoRoute(
-          path: '/yankay',
-          builder: (context, state) => PortalPage(
-            titulo: 'Yankay',
-            url: Uri.https('yankay2.espoch.edu.ec', '/'),
-          ),
+          path: '/',
+          redirect: (context, state) => MapaInicio.leer(preferencias).ruta,
+        ),
+        GoRoute(path: '/home', redirect: (context, state) => '/'),
+        GoRoute(
+          path: '/talkboard',
+          builder: (context, state) => const TalkBoardPage(),
         ),
         GoRoute(
-          path: '/calendario',
-          builder: (context, state) => const CalendarioPage(),
-        ),
-        GoRoute(path: '/map', builder: (context, state) => const GeoPage()),
-        GoRoute(
-          path: '/map25d',
-          builder: (context, state) => const Campus25dPage(),
-        ),
-        GoRoute(
-          path: '/elearning',
-          builder: (context, state) => PortalPage(
-            titulo: 'eLearning',
-            url: Uri.https('elearning.espoch.edu.ec', '/'),
-          ),
-        ),
-        GoRoute(
-          path: '/cuenta',
+          path: '/voice',
           builder: (context, state) =>
-              SettingsPage(preferencias: preferencias, enCuenta: true),
+              const ScaffoldMessenger(child: VoicePage()),
         ),
-      ],
-    ),
-    GoRoute(
-      path: '/facultad/:lugar',
-      builder: (context, state) =>
-          FacultadPage(lugar: state.pathParameters['lugar']!),
-      routes: [
-        GoRoute(
-          path: 'planos',
-          builder: (context, state) => const PlanosFiePage(),
-        ),
-      ],
-    ),
-    GoRoute(
-      path: '/bloque/:id',
-      builder: (context, state) =>
-          EdificioPage(edificioId: state.pathParameters['id']!),
-      routes: [
-        GoRoute(
-          path: 'aula/:aulaId',
-          builder: (context, state) => AulaDetallePage(
-            edificioId: state.pathParameters['id']!,
-            aulaId: state.pathParameters['aulaId']!,
+        ShellRoute(
+          builder: (context, state, child) => BarraPrincipal(
+            rutaActual: state.uri.path,
+            alerta: alerta,
+            child: child,
           ),
+          routes: [
+            GoRoute(
+              path: '/yankay',
+              builder: (context, state) => PortalPage(
+                titulo: 'Yankay',
+                url: Uri.https('yankay2.espoch.edu.ec', '/'),
+              ),
+            ),
+            GoRoute(
+              path: '/calendario',
+              builder: (context, state) => const CalendarioPage(),
+            ),
+            GoRoute(path: '/map', builder: (context, state) => const GeoPage()),
+            GoRoute(
+              path: '/map25d',
+              builder: (context, state) => const Campus25dPage(),
+            ),
+            GoRoute(
+              path: '/elearning',
+              builder: (context, state) => PortalPage(
+                titulo: 'eLearning',
+                url: Uri.https('elearning.espoch.edu.ec', '/'),
+              ),
+            ),
+            GoRoute(
+              path: '/cuenta',
+              redirect: (context, state) {
+                if (state.uri.path != '/cuenta') return null;
+                final seccion = state.uri.queryParameters['seccion'];
+                return SeccionCuenta.values.any(
+                      (opcion) => opcion.name == seccion,
+                    )
+                    ? '/cuenta/$seccion'
+                    : null;
+              },
+              builder: (context, state) =>
+                  CuentaPage(preferencias: preferencias, alerta: alerta),
+              routes: [
+                for (final seccion in SeccionCuenta.values)
+                  GoRoute(
+                    path: seccion.name,
+                    pageBuilder: (context, state) {
+                      final reducirMovimiento = MediaQuery.disableAnimationsOf(
+                        context,
+                      );
+                      return CustomTransitionPage<void>(
+                        key: state.pageKey,
+                        transitionDuration: reducirMovimiento
+                            ? Duration.zero
+                            : const Duration(milliseconds: 320),
+                        reverseTransitionDuration: reducirMovimiento
+                            ? Duration.zero
+                            : const Duration(milliseconds: 260),
+                        transitionsBuilder: (context, entrada, _, child) =>
+                            FadeTransition(
+                              opacity: entrada.drive(
+                                CurveTween(curve: Curves.easeOutCubic),
+                              ),
+                              child: child,
+                            ),
+                        child: CuentaPage(
+                          preferencias: preferencias,
+                          alerta: alerta,
+                          seccion: seccion,
+                        ),
+                      );
+                    },
+                  ),
+              ],
+            ),
+          ],
         ),
         GoRoute(
-          path: 'ingreso/:ingresoId',
-          builder: (context, state) => IngresoPage(
-            edificioId: state.pathParameters['id']!,
-            ingresoId: state.pathParameters['ingresoId']!,
-          ),
+          path: '/facultad/:lugar',
+          builder: (context, state) =>
+              FacultadPage(lugar: state.pathParameters['lugar']!),
+          routes: [
+            GoRoute(
+              path: 'planos',
+              builder: (context, state) => const PlanosFiePage(),
+            ),
+          ],
+        ),
+        GoRoute(
+          path: '/bloque/:id',
+          builder: (context, state) =>
+              EdificioPage(edificioId: state.pathParameters['id']!),
+          routes: [
+            GoRoute(
+              path: 'aula/:aulaId',
+              builder: (context, state) => AulaDetallePage(
+                edificioId: state.pathParameters['id']!,
+                aulaId: state.pathParameters['aulaId']!,
+              ),
+            ),
+            GoRoute(
+              path: 'ingreso/:ingresoId',
+              builder: (context, state) => IngresoPage(
+                edificioId: state.pathParameters['id']!,
+                ingresoId: state.pathParameters['ingresoId']!,
+              ),
+            ),
+          ],
+        ),
+        GoRoute(
+          path: '/help',
+          redirect: (context, state) => '/cuenta?seccion=alerta',
+        ),
+        GoRoute(
+          path: '/settings',
+          redirect: (context, state) => '/cuenta?seccion=configuracion',
         ),
       ],
-    ),
-    GoRoute(path: '/help', builder: (context, state) => const AlertsPage()),
-    GoRoute(
-      path: '/settings',
-      builder: (context, state) => SettingsPage(preferencias: preferencias),
-    ),
-  ],
-);
+    );
 
 class GeoConnectApp extends StatefulWidget {
   const GeoConnectApp({super.key, this.preferencias});
@@ -133,25 +184,39 @@ class GeoConnectApp extends StatefulWidget {
 }
 
 class _GeoConnectAppState extends State<GeoConnectApp> {
-  late final _router = _crearRouter(widget.preferencias);
+  late final _alerta = AlertaPrueba(
+    activa: widget.preferencias?.get(AlertaPrueba.claveActiva) == 'true',
+    mensaje:
+        widget.preferencias?.get(AlertaPrueba.claveMensaje) ??
+        AlertaPrueba.mensajePredeterminado,
+    segundos:
+        int.tryParse(
+          widget.preferencias?.get(AlertaPrueba.claveDuracion) ?? '',
+        ) ??
+        AlertaPrueba.segundosPredeterminados,
+  );
+  late final _router = _crearRouter(widget.preferencias, _alerta);
 
   @override
   void dispose() {
     _router.dispose();
+    _alerta.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    const verde = Color(0xFF075A35);
     const rojo = Color(0xFFA62230);
-    final colores = ColorScheme.fromSeed(seedColor: verde).copyWith(
-      primary: verde,
+    const rojoOscuro = Color(0xFF7D1726);
+    final colores = ColorScheme.fromSeed(seedColor: rojo).copyWith(
+      primary: rojo,
       onPrimary: Colors.white,
-      tertiary: rojo,
+      primaryContainer: const Color(0xFFF6DFE2),
+      onPrimaryContainer: const Color(0xFF55121D),
+      tertiary: rojoOscuro,
       onTertiary: Colors.white,
       tertiaryContainer: const Color(0xFFF9E6E7),
-      onTertiaryContainer: rojo,
+      onTertiaryContainer: rojoOscuro,
       surface: Colors.white,
     );
     return MaterialApp.router(
@@ -160,16 +225,27 @@ class _GeoConnectAppState extends State<GeoConnectApp> {
       theme: ThemeData(
         colorScheme: colores,
         useMaterial3: true,
-        appBarTheme: const AppBarThemeData(scrolledUnderElevation: 0),
-        navigationBarTheme: NavigationBarThemeData(
-          backgroundColor: colores.surface,
-          elevation: 0,
-          indicatorColor: colores.tertiaryContainer,
-          iconTheme: WidgetStateProperty.resolveWith(
-            (estados) => IconThemeData(
-              color: estados.contains(WidgetState.selected)
-                  ? colores.onTertiaryContainer
-                  : colores.onSurfaceVariant,
+        appBarTheme: const AppBarThemeData(
+          scrolledUnderElevation: 0,
+          titleTextStyle: TextStyle(
+            color: Color(0xFF351D22),
+            fontSize: 21,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, 48),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(9),
+            ),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(0, 48),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(9),
             ),
           ),
         ),

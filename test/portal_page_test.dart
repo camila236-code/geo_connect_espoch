@@ -3,57 +3,44 @@ import 'package:geo_connect_espoch/modules/servicios/portal_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('abre el portal oficial al pulsar el botón', (tester) async {
-    final llamadas = <Uri>[];
-    for (final (titulo, direccion) in const [
-      ('Yankay', 'https://yankay2.espoch.edu.ec/'),
-      ('eLearning', 'https://elearning.espoch.edu.ec/'),
+  test('admite los portales HTTPS y el acceso oficial de Microsoft', () {
+    for (final direccion in [
+      'https://yankay2.espoch.edu.ec/',
+      'https://elearning.espoch.edu.ec/',
+      'https://login.microsoftonline.com/common/oauth2',
     ]) {
-      final destino = Uri.parse(direccion);
-      await tester.pumpWidget(
-        MaterialApp(
-          home: PortalPage(
-            titulo: titulo,
-            url: destino,
-            abrir: (url) async {
-              llamadas.add(url);
-              return true;
-            },
-          ),
-        ),
-      );
-      expect(llamadas, isEmpty);
-      await tester.tap(find.text('Abrir portal oficial'));
-      await tester.pump();
-      expect(llamadas, [destino]);
-      llamadas.clear();
+      expect(PortalPage.permiteNavegacion(Uri.parse(direccion)), isTrue);
     }
   });
 
-  testWidgets('permite reintentar cuando falla la apertura', (tester) async {
-    var intentos = 0;
+  test('bloquea direcciones que imitan el dominio institucional', () {
+    for (final direccion in [
+      'http://yankay2.espoch.edu.ec/',
+      'https://yankay2.espoch.edu.ec.example.com/',
+      'https://example.com/@yankay2.espoch.edu.ec/',
+      'https://example.com@yankay2.espoch.edu.ec/',
+      'https://espoch.edu.ec:8080/',
+      'javascript:alert(1)',
+    ]) {
+      expect(PortalPage.permiteNavegacion(Uri.parse(direccion)), isFalse);
+    }
+  });
+
+  testWidgets('muestra el origen si falta el soporte de vista web', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         home: PortalPage(
           titulo: 'Yankay',
-          url: Uri.parse('https://yankay2.espoch.edu.ec/'),
-          abrir: (_) async {
-            intentos++;
-            if (intentos == 2) throw StateError('Sin navegador');
-            return intentos == 3;
-          },
+          url: Uri.https('yankay2.espoch.edu.ec', '/'),
         ),
       ),
     );
-    final boton = find.text('Abrir portal oficial');
-    for (var i = 0; i < 2; i++) {
-      await tester.tap(boton);
-      await tester.pumpAndSettle();
-      expect(find.text('No se pudo abrir el portal'), findsOneWidget);
-    }
-    await tester.tap(boton);
-    await tester.pumpAndSettle();
-    expect(intentos, 3);
-    expect(find.text('No se pudo abrir el portal'), findsNothing);
+    expect(find.text('yankay2.espoch.edu.ec'), findsOneWidget);
+    expect(
+      find.text('Vista web no disponible en este dispositivo.'),
+      findsOneWidget,
+    );
   });
 }

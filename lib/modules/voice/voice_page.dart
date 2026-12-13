@@ -228,7 +228,7 @@ class _VoicePageState extends State<VoicePage> {
           duration: const Duration(seconds: 10),
           action: SnackBarAction(
             label: 'Configuración',
-            onPressed: () => router.go('/settings'),
+            onPressed: () => router.push('/settings'),
           ),
         ),
       );
@@ -294,8 +294,8 @@ class _VoicePageState extends State<VoicePage> {
         title: const Text('Voz a texto'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          tooltip: 'Volver al menú',
-          onPressed: () => context.go('/home'),
+          tooltip: 'Volver a TalkBoard',
+          onPressed: () => context.canPop() ? context.pop() : context.go('/talkboard'),
         ),
       ),
       body: SafeArea(
@@ -454,7 +454,7 @@ class _VoicePageState extends State<VoicePage> {
                       ),
                       const SizedBox(height: 12),
                       FilledButton.icon(
-                        onPressed: () => context.go('/settings'),
+                        onPressed: () => context.push('/settings'),
                         icon: const Icon(Icons.settings_rounded),
                         label: const Text('Abrir Configuración'),
                       ),

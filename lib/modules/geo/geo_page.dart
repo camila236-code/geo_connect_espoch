@@ -6,6 +6,9 @@ import 'package:geolocator/geolocator.dart';
 import 'package:geo_connect_espoch/models/lugar.dart';
 import 'package:geo_connect_espoch/modules/geo/datos_aulas.dart';
 import 'package:geo_connect_espoch/modules/geo/datos_campus.dart';
+import 'package:geo_connect_espoch/widgets/controles_mapa.dart';
+import 'package:geo_connect_espoch/widgets/encabezado_poli.dart';
+import 'package:geo_connect_espoch/widgets/ficha_mapa.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,7 +34,9 @@ class _GeoPageState extends State<GeoPage> {
   @override
   void initState() {
     super.initState();
-    _conectividadSub = Connectivity().onConnectivityChanged.listen((resultados) {
+    _conectividadSub = Connectivity().onConnectivityChanged.listen((
+      resultados,
+    ) {
       if (!mounted) return;
       setState(() => _enLinea = _hayRed(resultados));
     });
@@ -39,8 +44,8 @@ class _GeoPageState extends State<GeoPage> {
   }
 
   bool _hayRed(List<ConnectivityResult> resultados) => resultados.any(
-        (r) => r == ConnectivityResult.wifi || r == ConnectivityResult.mobile,
-      );
+    (r) => r == ConnectivityResult.wifi || r == ConnectivityResult.mobile,
+  );
 
   Future<void> _verificarRed() async {
     final resultados = await Connectivity().checkConnectivity();
@@ -146,70 +151,46 @@ class _GeoPageState extends State<GeoPage> {
 
   void _mostrarLugar(Lugar lugar) {
     final bloques = edificiosDeLugar(lugar.nombre);
-    showModalBottomSheet<void>(
+    mostrarFichaMapa(
       context: context,
-      isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Semantics(
-            label: '${lugar.nombre}, ${lugar.categoria}',
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  lugar.nombre,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 8),
-                Text('Categoría: ${lugar.categoria}'),
-                const SizedBox(height: 4),
-                Text('Accesibilidad: ${lugar.accesible}'),
-                const SizedBox(height: 4),
-                Text(
-                  'Coordenadas: ${lugar.ubicacion.latitude.toStringAsFixed(5)}, '
-                  '${lugar.ubicacion.longitude.toStringAsFixed(5)}',
-                ),
-                const SizedBox(height: 12),
-                Text(lugar.descripcion),
-                const SizedBox(height: 20),
-                if (bloques.isNotEmpty) ...[
-                  FilledButton.icon(
-                    onPressed: () {
-                      final destino = bloques.length == 1
-                          ? '/bloque/${bloques.first.id}'
-                          : '/facultad/${Uri.encodeComponent(lugar.nombre)}';
-                      Navigator.of(sheetContext).pop();
-                      // Se navega en el siguiente frame para no mezclar el
-                      // cierre del panel con el empuje de la nueva pantalla.
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (mounted) context.push(destino);
-                      });
-                    },
-                    icon: const Icon(Icons.signpost),
-                    label: const Text('Cómo llegar a un aula'),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(48),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                ],
-                OutlinedButton(
-                  onPressed: () {
-                    _mapController.move(lugar.ubicacion, 16);
-                    Navigator.of(sheetContext).pop();
-                  },
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(48),
-                  ),
-                  child: const Text('Centrar en el mapa'),
-                ),
-              ],
-            ),
-          ),
+      titulo: lugar.nombre,
+      contenido: (contextoFicha) => [
+        Text('Categoría: ${lugar.categoria}'),
+        const SizedBox(height: 4),
+        Text('Accesibilidad: ${lugar.accesible}'),
+        const SizedBox(height: 4),
+        Text(
+          'Coordenadas: ${lugar.ubicacion.latitude.toStringAsFixed(5)}, '
+          '${lugar.ubicacion.longitude.toStringAsFixed(5)}',
         ),
-      ),
+        const SizedBox(height: 12),
+        Text(lugar.descripcion),
+        const SizedBox(height: 20),
+        if (bloques.isNotEmpty) ...[
+          FilledButton.icon(
+            onPressed: () {
+              final destino = bloques.length == 1
+                  ? '/bloque/${bloques.first.id}'
+                  : '/facultad/${Uri.encodeComponent(lugar.nombre)}';
+              Navigator.of(contextoFicha).pop();
+              // Abre la ruta después de programar el cierre de la ficha.
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) context.push(destino);
+              });
+            },
+            icon: const Icon(Icons.signpost),
+            label: const Text('Cómo llegar a un aula'),
+          ),
+          const SizedBox(height: 8),
+        ],
+        OutlinedButton(
+          onPressed: () {
+            _mapController.move(lugar.ubicacion, 16);
+            Navigator.of(contextoFicha).pop();
+          },
+          child: const Text('Centrar en el mapa'),
+        ),
+      ],
     );
   }
 
@@ -223,29 +204,14 @@ class _GeoPageState extends State<GeoPage> {
   Widget build(BuildContext context) {
     final colores = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('GeoESPOCH'),
-        leading: IconButton(
-          icon: const Icon(Icons.menu),
-          tooltip: 'Abrir menú principal',
-          onPressed: () => context.go('/home'),
-        ),
-        actions: [
+      appBar: EncabezadoPoli(
+        titulo: 'GeoESPOCH',
+        acciones: [
           TextButton.icon(
+            style: TextButton.styleFrom(foregroundColor: colores.onPrimary),
             onPressed: () => context.push('/map25d'),
             icon: const Icon(Icons.layers_outlined),
             label: const Text('Mapa 2.5D'),
-          ),
-          IconButton(
-            tooltip: 'Ir a mi ubicación',
-            icon: _buscandoUbicacion
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.my_location),
-            onPressed: _buscandoUbicacion ? null : _irAMiUbicacion,
           ),
         ],
       ),
@@ -253,10 +219,7 @@ class _GeoPageState extends State<GeoPage> {
         children: [
           FlutterMap(
             mapController: _mapController,
-            options: MapOptions(
-              initialCenter: _centro,
-              initialZoom: 15,
-            ),
+            options: MapOptions(initialCenter: _centro, initialZoom: 15),
             children: [
               TileLayer(
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -277,53 +240,44 @@ class _GeoPageState extends State<GeoPage> {
               MarkerLayer(markers: _construirMarcadores()),
             ],
           ),
-          Positioned(
-            top: 10,
-            left: 10,
-            right: 10,
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
-                child: Semantics(
-                  label: _enLinea
-                      ? 'Conectado a la red'
-                      : 'Sin red. El mapa puede no actualizarse',
-                  child: Row(
-                    children: [
-                      Icon(
-                        _enLinea ? Icons.wifi : Icons.wifi_off,
-                        color: _enLinea ? Colors.green : Colors.orange,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          _enLinea
-                              ? 'En línea · toca un marcador para ver el lugar'
-                              : 'Sin red · el mapa puede no actualizarse',
-                        ),
-                      ),
-                    ],
-                  ),
+          if (!_enLinea)
+            PositionedDirectional(
+              top: 12,
+              start: 14,
+              end: 14,
+              child: Align(
+                alignment: AlignmentDirectional.topStart,
+                child: Chip(
+                  backgroundColor: colores.surface,
+                  avatar: Icon(Icons.wifi_off, color: colores.tertiary),
+                  label: const Text('Mapa sin conexión'),
                 ),
               ),
+            ),
+          PositionedDirectional(
+            start: 14,
+            end: 14,
+            bottom: 14,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_aviso case final aviso?)
+                  Card(
+                    color: colores.tertiaryContainer,
+                    margin: const EdgeInsets.only(bottom: 8),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Text(aviso),
+                    ),
+                  ),
+                ControlesMapa(
+                  buscandoUbicacion: _buscandoUbicacion,
+                  irAMiUbicacion: _irAMiUbicacion,
+                  etiquetaUbicacion: 'Ir a mi ubicación',
+                ),
+              ],
             ),
           ),
-          if (_aviso != null)
-            Positioned(
-              bottom: 16,
-              left: 16,
-              right: 16,
-              child: Card(
-                color: Colors.orange.shade100,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Text(_aviso!),
-                ),
-              ),
-            ),
         ],
       ),
     );

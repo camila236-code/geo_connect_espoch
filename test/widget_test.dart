@@ -7,22 +7,20 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('Muestra el menú principal con los cinco módulos', (
-    tester,
-  ) async {
-    final dispatcher = tester.binding.platformDispatcher;
-    dispatcher.defaultRouteNameTestValue = '/home';
-    addTearDown(dispatcher.clearDefaultRouteNameTestValue);
-    await tester.pumpWidget(const GeoConnectApp());
+  testWidgets(
+    'TalkBoard conserva la salida al mapa y el acceso a Voz a texto',
+    (tester) async {
+      final dispatcher = tester.binding.platformDispatcher;
+      dispatcher.defaultRouteNameTestValue = '/talkboard';
+      addTearDown(dispatcher.clearDefaultRouteNameTestValue);
+      await tester.pumpWidget(const GeoConnectApp());
 
-    expect(find.text('Geo Connect ESPOCH'), findsOneWidget);
-    expect(find.text('¿Qué necesitas hoy?'), findsOneWidget);
-    expect(find.text('TalkBoard Connect'), findsOneWidget);
-    expect(find.text('Voz a texto'), findsOneWidget);
-    expect(find.text('GeoESPOCH'), findsOneWidget);
-    expect(find.text('Alertas'), findsOneWidget);
-    expect(find.text('Configuración'), findsOneWidget);
-  });
+      expect(find.text('TalkBoard Connect'), findsOneWidget);
+      expect(find.byTooltip('Voz a texto'), findsOneWidget);
+      expect(find.byTooltip('Volver al mapa'), findsOneWidget);
+      expect(find.text('¿Qué necesitas hoy?'), findsNothing);
+    },
+  );
 
   testWidgets('Recuerda la elección de mapa al reiniciar la app', (
     tester,
