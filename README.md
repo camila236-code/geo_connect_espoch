@@ -19,7 +19,7 @@ Entrega académica — **14 de diciembre de 2026**. Asignatura: Redes Inalámbri
 carrera de Telemática.
 
 - `dart analyze` sin observaciones.
-- `flutter test` en verde (39 pruebas).
+- `flutter test` en verde (58 pruebas).
 - APK debug probado en emulador Android API 34 (`GeoConnect_API_34`); capturas en [`docs/evidencia/`](docs/evidencia/) y registro en [`docs/qa.md`](docs/qa.md).
 - Cuenta permite simular el acceso institucional. Yankay y eLearning abren los portales oficiales dentro de la app.
 - El gesto de alerta funciona en modo de prueba. El envío real queda pendiente de un canal y un destinatario autorizados.

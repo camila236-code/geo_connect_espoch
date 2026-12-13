@@ -201,3 +201,17 @@ Validación en un emulador Pixel con Android API 36 y el APK de depuración.
 - En el emulador Pixel con Android API 36, se eligieron ambos mapas desde Configuración y se abrieron con el botón central. TalkBoard volvió a la vista de origen. Una pulsación prolongada de Cuenta completó la alerta de prueba.
 - Con el texto de Android al 130 %, la barra, los controles de Mapa y las tres tarjetas de Cuenta siguieron visibles.
 - `dart analyze` sin observaciones, 39 pruebas aprobadas y APK generado.
+
+## 10. Identidad visual y pulido (13 de diciembre de 2026)
+
+| Prueba en Android API 36 (`Pixel_API_36`) | Resultado |
+|---|---|
+| Pantalla de carga e ícono | La app arranca con el pin del Chimborazo sobre rojo; el cajón de apps muestra el ícono nuevo y el nombre «Geo Connect». [Captura](evidencia/37_carga_logo.png) |
+| Cabecera común | Mapa 2.5D, Calendario, Cuenta, Configuración y TalkBoard muestran la misma cabecera curva. En el mapa, el buscador queda debajo y el mapa se ve en las esquinas. [Mapa](evidencia/38_mapa_25d_cabecera.png) · [Cuenta](evidencia/40_cuenta.png) |
+| Barra inferior | Roja en las cinco pestañas. |
+| Transiciones | Al cambiar de pestaña, la pantalla entra con desvanecido y desplazamiento lateral. |
+| Próximo evento | Con fecha 13/12/2026, Calendario destaca «Inicio del receso académico · Faltan 12 días». [Captura](evidencia/39_calendario_proximo.png) |
+| Alto contraste | Al activarlo, cabecera, barra y controles pasan a vino oscuro al instante. [Captura](evidencia/41_alto_contraste.png) |
+| Acerca de | Muestra logo, versión 1.0.0, aviso de proyecto académico no oficial y acceso a licencias. [Captura](evidencia/42_acerca_de.png) |
+
+`dart analyze` sin observaciones, 58 pruebas de Flutter aprobadas y APK generado. Pendiente: los textos propios de Material (por ejemplo «View licenses») siguen en inglés.
