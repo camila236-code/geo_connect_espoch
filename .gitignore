@@ -66,5 +66,8 @@ __pycache__/
 /CLAUDE.md
 /CLAUDE.local.md
 
+# Planes y diseños locales de Superpowers
+/docs/superpowers/
+
 # Widget Preview related
 .widget_preview/

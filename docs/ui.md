@@ -7,13 +7,29 @@
 ```text
 GeoConnectApp (MaterialApp.router)
 └─ GoRouter
-   ├─ /home        → HomeMenu (5 botones grandes)
+   ├─ /            → Abre el mapa elegido en Configuración (2.5D por defecto)
+   ├─ /home        → Redirección heredada al mapa de inicio
    ├─ /talkboard   → TalkBoardPage (cuadrícula + frase + TTS)
    ├─ /voice       → VoicePage (STT, pendiente Gaby)
-   ├─ /map         → GeoPage (OSM, pendiente Anónimo)
-   ├─ /help        → AlertsPage (Firebase, pendiente Anónimo)
-   └─ /settings    → SettingsPage (preferencias)
+   ├─ /map         → GeoPage (OSM)
+   ├─ /map25d      → Campus25dPage (MapLibre)
+   ├─ /yankay      → Sistema académico en una vista web integrada
+   ├─ /calendario  → Calendario académico disponible sin conexión
+   ├─ /elearning   → Aula virtual en una vista web integrada
+   ├─ /cuenta      → Menú de tarjetas para Perfil, Alerta y Configuración
+   ├─ /help        → Redirección a Cuenta → Alerta
+   └─ /settings    → Redirección a Cuenta → Configuración
 ```
+
+Las cinco secciones comparten una barra con **Mapa** en un botón circular elevado en el centro. La barra inferior es roja en Mapa y verde en Yankay, Calendario, eLearning y Cuenta. La app abre en el mapa según la vista de inicio guardada. El rojo institucional identifica las acciones y los encabezados de Mapa y Cuenta. La alerta usa un rojo más oscuro y un icono de emergencia. **TalkBoard** y el GPS están en las esquinas inferiores de ambas vistas. La barra de TalkBoard da acceso a **Voz a texto**.
+
+La barra redondeada cambia de color de forma gradual y su indicador se desliza al icono seleccionado. Cada icono reproduce un movimiento breve al seleccionarlo. Las fichas de ambos mapas se abren en paneles flotantes que se amplían al arrastrarlos. En Cuenta, la tarjeta seleccionada se expande a su pantalla y se recoge al volver. Las transiciones respetan la preferencia de movimiento reducido del sistema.
+
+Los cinco iconos vectoriales se dibujan en Flutter con el mismo grosor de trazo. Representan una llama para Yankay, un calendario con verificación, un mapa del campus, un aula virtual con estudiante y pizarra, y una credencial estudiantil.
+
+En **Cuenta → Alerta** se habilita la prueba local. Se puede elegir el tiempo de pulsación de 2 a 5 segundos, editar el mensaje y comprobar el permiso de ubicación. Mantener **Cuenta** pulsado arma la prueba al alcanzar el tiempo elegido. Al soltar se completa de inmediato y se solicitan dos vibraciones. Llevar el mismo dedo a la zona izquierda cancela el gesto. Salir de la app mientras se mantiene pulsado también lo cancela. **Probar alerta** ofrece una alternativa con confirmación por botón.
+
+**Cuenta → Perfil** simula una sesión con un correo de formato institucional. La sesión se almacena en el dispositivo. **Yankay** y **eLearning** abren sus portales oficiales en una vista web, con la barra inferior visible. La sesión simulada permanece separada del acceso en los portales.
 
 ## 2. Modelo de pictograma
 

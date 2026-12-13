@@ -10,19 +10,19 @@ Aplicación **Android** desarrollada en Flutter que reúne cinco módulos en una
 | **TalkBoard Connect** | Personas con dificultad para hablar (CAA) | Pictogramas + frase + voz sintetizada |
 | **Voz a texto** | Personas con dificultad motriz para escribir | Dictado en español, editable |
 | **GeoESPOCH** | Todos los usuarios (diseño universal) | Mapa del campus, rutas y **cómo llegar a un aula** dentro de un edificio |
-| **Alertas** | Cualquier usuario en riesgo | Solicitud de ayuda con ubicación, confirmación y cola sin red |
-| **Configuración** | Todos | Accesibilidad transversal, permisos y privacidad |
+| **Alerta de prueba** | Todos | Pulsación configurable, cancelación por deslizamiento y doble vibración al soltar |
+| **Cuenta** | Todos | Sesión institucional simulada, ajustes de alerta y preferencias del mapa |
 
 ## Estado del proyecto
 
 Entrega académica — **14 de diciembre de 2026**. Asignatura: Redes Inalámbricas y Móviles,
 carrera de Telemática.
 
-- `flutter analyze` sin observaciones.
-- `flutter test` en verde (16 pruebas).
+- `dart analyze` sin observaciones.
+- `flutter test` en verde (39 pruebas).
 - APK debug probado en emulador Android API 34 (`GeoConnect_API_34`); capturas en [`docs/evidencia/`](docs/evidencia/) y registro en [`docs/qa.md`](docs/qa.md).
-- Firebase: el código está listo, pero falta `android/app/google-services.json`; la app
-  arranca igual y encola las alertas localmente.
+- Cuenta permite simular el acceso institucional. Yankay y eLearning abren los portales oficiales dentro de la app.
+- El gesto de alerta funciona en modo de prueba. El envío real queda pendiente de un canal y un destinatario autorizados.
 
 ## Requisitos
 
@@ -62,8 +62,8 @@ lib/
     voice/                  # dictado (voz a texto)
     geo/                    # mapa, rutas y navegación interior
     alerts/                 # solicitud de ayuda
-    settings/               # accesibilidad
-  widgets/                  # menú principal y componentes comunes
+    settings/               # perfil, alerta y preferencias
+  widgets/                  # navegación y componentes comunes
 assets/
   pictograms/               # catálogo de pictogramas (JSON + PNG pendientes)
 docs/                       # documentación técnica por módulo

@@ -2,7 +2,11 @@
 
 **Responsable:** Cami (en representación de Anónimo) · **Prompt:** 4 · **Fase:** F3 Integración
 
-## 1. Arquitectura
+El flujo actual que se abre desde **Cuenta → Alerta** es una simulación en el dispositivo. El gesto utiliza `AlertaPrueba` y las dos vibraciones indican que la prueba local se completó. El código y las reglas descritos a continuación pertenecen al prototipo previo. La ruta `/help` abre la configuración de la simulación.
+
+Para habilitar el envío faltan el canal y el destinatario autorizados, el control de acceso y una prueba de recepción. Un registro de Firestore y la aceptación en FCM son estados distintos de la entrega al dispositivo destinatario. [Entrega de mensajes de FCM](https://firebase.google.com/docs/cloud-messaging/customize-messages/setting-message-lifespan)
+
+## 1. Arquitectura del prototipo anterior
 
 | Servicio | Paquete | Función |
 |---|---|---|

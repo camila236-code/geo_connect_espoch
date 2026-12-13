@@ -1,78 +1,116 @@
-import 'package:go_router/go_router.dart';
+import 'package:geo_connect_espoch/modules/geo/mapa_inicio.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Preferencias básicas de accesibilidad. La persistencia con Hive llega después.
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({super.key, required this.preferencias});
+
+  final Box<String>? preferencias;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
 }
 
 class _SettingsPageState extends State<SettingsPage> {
+  bool _guardandoMapa = false;
   bool _altoContraste = false;
   double _tamanoTexto = 1.0;
 
+  Future<void> _guardarMapa(MapaInicio? mapa) async {
+    final preferencias = widget.preferencias;
+    if (mapa == null || preferencias == null || _guardandoMapa) return;
+
+    setState(() => _guardandoMapa = true);
+    try {
+      await preferencias.put(MapaInicio.clave, mapa.name);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No se pudo guardar el mapa de inicio.')),
+      );
+    } finally {
+      if (mounted) setState(() => _guardandoMapa = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Configuración'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          tooltip: 'Volver al menú',
-          onPressed: () => context.go('/home'),
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            'Mapa al abrir la app',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
         ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Semantics(
-            header: true,
-            child: Text(
-              'Accesibilidad',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-          ),
-          const SizedBox(height: 8),
-          SwitchListTile(
-            title: const Text('Alto contraste'),
-            subtitle: const Text('Aumenta el contraste de la interfaz'),
-            value: _altoContraste,
-            onChanged: (valor) => setState(() => _altoContraste = valor),
-          ),
-          const SizedBox(height: 16),
-          Semantics(
-            label: 'Tamaño de texto ${_tamanoTexto.toStringAsFixed(1)} veces',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Tamaño de texto: ${_tamanoTexto.toStringAsFixed(1)}x',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                Slider(
-                  min: 0.8,
-                  max: 1.6,
-                  divisions: 8,
-                  value: _tamanoTexto,
-                  onChanged: (valor) => setState(() => _tamanoTexto = valor),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                'Estas preferencias se guardarán con Hive en la siguiente fase. Permisos de GPS, micrófono y notificaciones se solicitan al usar cada módulo.',
-                style: Theme.of(context).textTheme.bodyMedium,
+        RadioGroup<MapaInicio>(
+          groupValue: MapaInicio.leer(widget.preferencias),
+          onChanged: _guardarMapa,
+          child: Column(
+            children: [
+              RadioListTile<MapaInicio>(
+                value: MapaInicio.dosD,
+                title: const Text('Mapa 2D'),
+                enabled: widget.preferencias != null && !_guardandoMapa,
               ),
+              RadioListTile<MapaInicio>(
+                value: MapaInicio.dosYMedioD,
+                title: const Text('Mapa 2.5D'),
+                enabled: widget.preferencias != null && !_guardandoMapa,
+              ),
+            ],
+          ),
+        ),
+        if (widget.preferencias == null)
+          const Text('No se pudo abrir el almacenamiento de preferencias.'),
+        const Divider(height: 32),
+        Semantics(
+          header: true,
+          child: Text(
+            'Accesibilidad',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+        ),
+        const SizedBox(height: 8),
+        SwitchListTile(
+          title: const Text('Alto contraste'),
+          subtitle: const Text('Aumenta el contraste de la interfaz'),
+          value: _altoContraste,
+          onChanged: (valor) => setState(() => _altoContraste = valor),
+        ),
+        const SizedBox(height: 16),
+        Semantics(
+          label: 'Tamaño de texto ${_tamanoTexto.toStringAsFixed(1)} veces',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Tamaño de texto: ${_tamanoTexto.toStringAsFixed(1)}x',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              Slider(
+                min: 0.8,
+                max: 1.6,
+                divisions: 8,
+                value: _tamanoTexto,
+                onChanged: (valor) => setState(() => _tamanoTexto = valor),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              'Los permisos de GPS, micrófono y notificaciones se solicitan al usar cada módulo.',
+              style: Theme.of(context).textTheme.bodyMedium,
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

@@ -321,9 +321,16 @@ class _TalkBoardPageState extends State<TalkBoardPage> {
         title: const Text('TalkBoard Connect'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          tooltip: 'Volver al menú',
-          onPressed: () => context.go('/home'),
+          tooltip: 'Volver al mapa',
+          onPressed: () => context.canPop() ? context.pop() : context.go('/'),
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.mic_none_rounded),
+            tooltip: 'Voz a texto',
+            onPressed: () => context.push('/voice'),
+          ),
+        ],
       ),
       body: Column(
         children: [

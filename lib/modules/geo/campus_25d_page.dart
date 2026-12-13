@@ -5,6 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
+import 'package:geo_connect_espoch/widgets/controles_mapa.dart';
+import 'package:geo_connect_espoch/widgets/encabezado_poli.dart';
+import 'package:geo_connect_espoch/widgets/ficha_mapa.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Elemento buscable (espacio interior FIE o edificio del campus).
@@ -103,10 +106,12 @@ class _Campus25dPageState extends State<Campus25dPage> {
   }
 
   Future<void> _cargarGeoJsonLocal() async {
-    final campusRaw =
-        await rootBundle.loadString('assets/gis/campus_buildings.geojson');
-    final fieRaw =
-        await rootBundle.loadString('assets/gis/fie_aulas_all.geojson');
+    final campusRaw = await rootBundle.loadString(
+      'assets/gis/campus_buildings.geojson',
+    );
+    final fieRaw = await rootBundle.loadString(
+      'assets/gis/fie_aulas_all.geojson',
+    );
 
     final campus = jsonDecode(campusRaw) as Map<String, dynamic>;
     final fie = jsonDecode(fieRaw) as Map<String, dynamic>;
@@ -194,8 +199,12 @@ class _Campus25dPageState extends State<Campus25dPage> {
       const FillExtrusionLayerProperties(
         fillExtrusionColor: [
           'case',
-          ['==', ['get', 'is_fie'], true],
-          '#00897B',
+          [
+            '==',
+            ['get', 'is_fie'],
+            true,
+          ],
+          '#A62230',
           '#94A3B8',
         ],
         fillExtrusionHeight: ['get', 'height_m'],
@@ -230,7 +239,11 @@ class _Campus25dPageState extends State<Campus25dPage> {
         fillExtrusionBase: 0.0,
         fillExtrusionOpacity: 0.94,
       ),
-      filter: ['==', ['get', 'floor'], _pisoActivo ?? -1],
+      filter: [
+        '==',
+        ['get', 'floor'],
+        _pisoActivo ?? -1,
+      ],
     );
 
     await ctrl.addSymbolLayer(
@@ -244,7 +257,11 @@ class _Campus25dPageState extends State<Campus25dPage> {
         textHaloWidth: 1.6,
         textAllowOverlap: false,
       ),
-      filter: ['==', ['get', 'floor'], _pisoActivo ?? -1],
+      filter: [
+        '==',
+        ['get', 'floor'],
+        _pisoActivo ?? -1,
+      ],
     );
   }
 
@@ -255,10 +272,24 @@ class _Campus25dPageState extends State<Campus25dPage> {
 
     await ctrl.setLayerFilter(
       _lyrCampus,
-      piso != null ? ['!=', ['get', 'id'], 'bldg_120'] : ['has', 'id'],
+      piso != null
+          ? [
+              '!=',
+              ['get', 'id'],
+              'bldg_120',
+            ]
+          : ['has', 'id'],
     );
-    await ctrl.setLayerFilter(_lyrFieSpaces, ['==', ['get', 'floor'], piso ?? -1]);
-    await ctrl.setLayerFilter(_lyrFieLabels, ['==', ['get', 'floor'], piso ?? -1]);
+    await ctrl.setLayerFilter(_lyrFieSpaces, [
+      '==',
+      ['get', 'floor'],
+      piso ?? -1,
+    ]);
+    await ctrl.setLayerFilter(_lyrFieLabels, [
+      '==',
+      ['get', 'floor'],
+      piso ?? -1,
+    ]);
 
     if (animarCamara && piso != null) {
       await ctrl.animateCamera(
@@ -281,10 +312,13 @@ class _Campus25dPageState extends State<Campus25dPage> {
       setState(() => _resultados = []);
       return;
     }
-    final matches = _indiceBusqueda.where((item) {
-      return item.nombre.toLowerCase().contains(q) ||
-          item.subtitulo.toLowerCase().contains(q);
-    }).take(8).toList();
+    final matches = _indiceBusqueda
+        .where((item) {
+          return item.nombre.toLowerCase().contains(q) ||
+              item.subtitulo.toLowerCase().contains(q);
+        })
+        .take(8)
+        .toList();
     setState(() => _resultados = matches);
   }
 
@@ -323,11 +357,10 @@ class _Campus25dPageState extends State<Campus25dPage> {
   Future<void> _alTocarMapa(math.Point<double> point, LatLng coords) async {
     final ctrl = _controller;
     if (ctrl == null) return;
-    final feats = await ctrl.queryRenderedFeatures(
-      point,
-      [_lyrFieSpaces, _lyrCampus],
-      null,
-    );
+    final feats = await ctrl.queryRenderedFeatures(point, [
+      _lyrFieSpaces,
+      _lyrCampus,
+    ], null);
     if (feats.isEmpty || !mounted) return;
 
     final first = feats.first as Map<dynamic, dynamic>;
@@ -348,7 +381,8 @@ class _Campus25dPageState extends State<Campus25dPage> {
     _mostrarFicha(
       titulo: nombre,
       subtitulo: subtitulo,
-      categoria: (props['category'] as String?) ??
+      categoria:
+          (props['category'] as String?) ??
           (props['is_fie'] == true ? 'fie' : 'edificio'),
       lat: coords.latitude,
       lon: coords.longitude,
@@ -362,57 +396,37 @@ class _Campus25dPageState extends State<Campus25dPage> {
     required double lat,
     required double lon,
   }) {
-    showModalBottomSheet<void>(
+    mostrarFichaMapa(
       context: context,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Chip(
-                    label: Text(categoria.toUpperCase()),
-                    visualDensity: VisualDensity.compact,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      subtitulo,
-                      style: Theme.of(context).textTheme.bodySmall,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(titulo, style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 6),
-              Text(
-                'Coordenadas: ${lat.toStringAsFixed(6)}, ${lon.toStringAsFixed(6)}',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 16),
-              if (subtitulo.contains('FIE'))
-                FilledButton.icon(
-                  onPressed: () {
-                    Navigator.of(ctx).pop();
-                    context.push(
-                      '/facultad/${Uri.encodeComponent('Facultad de Informática y Electrónica')}',
-                    );
-                  },
-                  icon: const Icon(Icons.signpost),
-                  label: const Text('Ver bloques y pasos de la FIE'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(48),
-                  ),
-                ),
-            ],
+      titulo: titulo,
+      contenido: (contextoFicha) => [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Chip(
+            label: Text(categoria.toUpperCase()),
+            visualDensity: VisualDensity.compact,
           ),
         ),
-      ),
+        Text(subtitulo, style: Theme.of(context).textTheme.bodySmall),
+        const SizedBox(height: 6),
+        Text(
+          'Coordenadas: ${lat.toStringAsFixed(6)}, ${lon.toStringAsFixed(6)}',
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        if (subtitulo.contains('FIE')) ...[
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: () {
+              Navigator.of(contextoFicha).pop();
+              context.push(
+                '/facultad/${Uri.encodeComponent('Facultad de Informática y Electrónica')}',
+              );
+            },
+            icon: const Icon(Icons.signpost),
+            label: const Text('Ver bloques y pasos de la FIE'),
+          ),
+        ],
+      ],
     );
   }
 
@@ -466,16 +480,11 @@ class _Campus25dPageState extends State<Campus25dPage> {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    final colores = tema.colorScheme;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Campus ESPOCH 2.5D'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          tooltip: 'Volver',
-          onPressed: () =>
-              context.canPop() ? context.pop() : context.go('/home'),
-        ),
-        actions: [
+      appBar: EncabezadoPoli(
+        titulo: 'Campus ESPOCH 2.5D',
+        acciones: [
           IconButton(
             icon: const Icon(Icons.center_focus_strong),
             tooltip: 'Vista general FIE',
@@ -513,25 +522,32 @@ class _Campus25dPageState extends State<Campus25dPage> {
             onStyleLoadedCallback: _alCargarEstilo,
             onMapClick: _alTocarMapa,
           ),
-          // Buscador flotante superior
-          Positioned(
+          PositionedDirectional(
             top: 12,
-            left: 12,
-            right: 12,
+            start: 14,
+            end: 14,
             child: Column(
               children: [
                 Material(
-                  elevation: 4,
-                  borderRadius: BorderRadius.circular(14),
+                  elevation: 2,
+                  color: colores.surface,
+                  shape: RoundedRectangleBorder(
+                    side: BorderSide(color: colores.outlineVariant),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                   child: TextField(
                     controller: _busquedaCtrl,
                     onChanged: _filtrarBusqueda,
                     decoration: InputDecoration(
                       hintText: 'Buscar aula, lab, baño o edificio FIE...',
-                      prefixIcon: const Icon(Icons.search),
+                      prefixIcon: Icon(
+                        Icons.search_rounded,
+                        color: colores.primary,
+                      ),
                       suffixIcon: _busquedaCtrl.text.isNotEmpty
                           ? IconButton(
                               icon: const Icon(Icons.clear),
+                              tooltip: 'Limpiar búsqueda',
                               onPressed: () {
                                 _busquedaCtrl.clear();
                                 _filtrarBusqueda('');
@@ -549,7 +565,8 @@ class _Campus25dPageState extends State<Campus25dPage> {
                 if (_resultados.isNotEmpty)
                   Card(
                     margin: const EdgeInsets.only(top: 6),
-                    elevation: 6,
+                    elevation: 2,
+                    color: colores.surface,
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxHeight: 240),
                       child: ListView.separated(
@@ -576,80 +593,84 @@ class _Campus25dPageState extends State<Campus25dPage> {
               ],
             ),
           ),
-          // Selector de pisos FIE (derecha)
-          Positioned(
-            right: 12,
-            bottom: 92,
-            child: Card(
-              elevation: 4,
-              child: Padding(
-                padding: const EdgeInsets.all(6),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text('Pisos FIE', style: tema.textTheme.labelSmall),
-                    const SizedBox(height: 4),
-                    for (final entry in <(int?, String)>[
-                      (2, 'P2'),
-                      (1, 'P1'),
-                      (0, 'PB'),
-                      (null, 'Ext'),
-                    ])
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 2),
-                        child: ChoiceChip(
-                          label: Text(entry.$2),
-                          selected: _pisoActivo == entry.$1,
-                          visualDensity: VisualDensity.compact,
-                          onSelected: (_) => _seleccionarPiso(entry.$1),
+          if (MediaQuery.viewInsetsOf(context).bottom == 0)
+            PositionedDirectional(
+              start: 14,
+              end: 14,
+              bottom: 14,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Card(
+                          margin: EdgeInsets.zero,
+                          color: colores.surface,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            child: Text(
+                              _pisoActivo == null
+                                  ? 'Toca el bloque FIE o elige un piso'
+                                  : 'Piso ${_pisoActivo == 0 ? 'PB' : 'P$_pisoActivo'} · Toca un aula',
+                              style: tema.textTheme.bodySmall,
+                            ),
+                          ),
                         ),
                       ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          // Botón GPS (abajo izquierda) + Leyenda compacta
-          Positioned(
-            left: 12,
-            right: 12,
-            bottom: 16,
-            child: Row(
-              children: [
-                FloatingActionButton.small(
-                  heroTag: 'gps_25d',
-                  tooltip: 'Mi ubicación GPS',
-                  onPressed: _buscandoGps ? null : _irAMiUbicacion,
-                  child: _buscandoGps
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.my_location),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Card(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
+                      const SizedBox(width: 10),
+                      Card(
+                        color: colores.surface,
+                        elevation: 2,
+                        margin: EdgeInsets.zero,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 7,
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Pisos FIE',
+                                style: tema.textTheme.labelSmall,
+                              ),
+                              const SizedBox(height: 4),
+                              for (final (piso, etiqueta)
+                                  in const <(int?, String)>[
+                                    (2, 'P2'),
+                                    (1, 'P1'),
+                                    (0, 'PB'),
+                                    (null, 'Ext'),
+                                  ])
+                                ChoiceChip(
+                                  label: Text(etiqueta),
+                                  selected: _pisoActivo == piso,
+                                  selectedColor: colores.primaryContainer,
+                                  onSelected: (_) => _seleccionarPiso(piso),
+                                ),
+                            ],
+                          ),
+                        ),
                       ),
-                      child: Text(
-                        _pisoActivo == null
-                            ? 'Campus 2.5D (149 edificios) · Toca el bloque FIE o elige un piso'
-                            : 'Piloto FIE (${_pisoActivo == 0 ? 'PB' : 'P$_pisoActivo'}) · Toca un aula para ver detalle',
-                        style: tema.textTheme.bodySmall,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 12),
+                    child: ControlesMapa(
+                      buscandoUbicacion: _buscandoGps,
+                      irAMiUbicacion: _irAMiUbicacion,
+                      etiquetaUbicacion: 'Mi ubicación GPS',
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );

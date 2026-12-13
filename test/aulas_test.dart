@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geo_connect_espoch/main.dart';
 import 'package:geo_connect_espoch/modules/geo/datos_aulas.dart';
-import 'package:geo_connect_espoch/widgets/home_menu.dart';
+import 'package:geo_connect_espoch/widgets/barra_principal.dart';
 import 'package:go_router/go_router.dart';
 import 'package:geo_connect_espoch/modules/geo/edificio_page.dart';
 import 'package:geo_connect_espoch/modules/geo/facultad_page.dart';
@@ -149,8 +149,11 @@ void main() {
 
   testWidgets('Navegar a la FIE y abrir un aula funciona sin errores',
       (tester) async {
+    final dispatcher = tester.binding.platformDispatcher;
+    dispatcher.defaultRouteNameTestValue = '/yankay';
+    addTearDown(dispatcher.clearDefaultRouteNameTestValue);
     await tester.pumpWidget(const GeoConnectApp());
-    final router = GoRouter.of(tester.element(find.byType(HomeMenu)));
+    final router = GoRouter.of(tester.element(find.byType(BarraPrincipal)));
     router.push('/facultad/${Uri.encodeComponent(lugarFie)}');
     await tester.pumpAndSettle();
     expect(find.text('Bloque 1'), findsOneWidget);

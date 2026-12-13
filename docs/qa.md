@@ -149,3 +149,55 @@ flutter test
 
 Deben pasar sin observaciones. No reemplazan la prueba visual: confirman lógica, datos y
 assets (incluida la existencia de planos y fotos registradas).
+
+## 6. Barra inferior y servicios académicos (12 de diciembre de 2026)
+
+Validación en `Pixel_API_36` con el APK de depuración.
+
+| Prueba | Resultado |
+|---|---|
+| Inicio con Mapa seleccionado y preferencia de vista | 2.5D sin preferencias guardadas. Ambas vistas verificadas después de cambiar la preferencia y reiniciar la app. |
+| Yankay y eLearning | Android recibió ambos enlaces HTTPS en el navegador. Atrás devolvió al usuario a la pestaña correspondiente. |
+| Calendario académico | Las fechas siguieron visibles con Wi-Fi y datos móviles desactivados. |
+| Cuenta y área segura de la barra | Se revisaron las cinco etiquetas y la selección visible con el texto de Android al 130 %. |
+| Herramientas desde Mapa | Se abrieron TalkBoard, Voz a texto y Alertas. La prueba de Voz a texto denegó el permiso de micrófono. |
+| Aula P1-3 de la FIE y botón Atrás | Se llegó desde el mapa 2D y se volvió al mapa por los niveles anteriores. En una pestaña raíz, Atrás devolvió al usuario al sistema. |
+
+`dart analyze` sin observaciones, 25 pruebas de Flutter aprobadas y APK generado. El acceso con credenciales institucionales queda fuera de esta verificación.
+
+## 7. Cuenta y alerta de prueba (12 de diciembre de 2026)
+
+Validación en un emulador Pixel con Android API 36 y el APK de depuración.
+
+| Prueba | Resultado |
+|---|---|
+| TalkBoard desde el mapa | El acceso inferior izquierdo abre TalkBoard en 2D y 2.5D. Atrás vuelve a la vista anterior. Voz a texto abre desde TalkBoard y vuelve a él, incluso después de denegar el permiso de micrófono. |
+| Cuenta | Perfil muestra la sesión de invitado. Alerta contiene el modo de prueba, el mensaje y el estado del permiso de ubicación. Configuración conserva las preferencias del mapa. |
+| Permiso de ubicación | Al denegar el permiso desde Alerta, la pantalla mostró **Ubicación sin permiso** y permitió hacer la prueba local. |
+| Gesto de Cuenta | Un toque abre Cuenta. Soltar antes de los 3 segundos termina el gesto. Al soltar después empieza una cuenta regresiva de 5 segundos. |
+| Alternativa a la pulsación larga | **Probar alerta** abrió la confirmación. Se pudo volver sin iniciar la cuenta y completarla después de confirmar **Iniciar prueba**. |
+| Cancelación | Pulsar **Cancelar alerta** o bloquear la pantalla detuvo la cuenta regresiva. Una prueba automatizada confirmó que Atrás la cancela y conserva el mapa. |
+| Sin conexión y con texto ampliado | La simulación terminó con Wi-Fi y datos móviles desactivados y el texto de Android al 130 %. TalkBoard siguió visible en el mapa. |
+| TalkBack | En el emulador, el foco pasó al título de la confirmación y al de la cuenta regresiva al abrirse. Queda pendiente la revisión de los anuncios de voz en un teléfono. |
+
+`dart analyze` sin observaciones, 35 pruebas de Flutter aprobadas y APK generado. La alerta se simula en el dispositivo. El acceso institucional y la entrega a un destinatario siguen pendientes.
+
+## 8. Perfil de prueba, portales y gesto de alerta (12 de diciembre de 2026)
+
+| Prueba en Android API 36 | Resultado |
+|---|---|
+| Perfil de prueba | La cuenta de ejemplo persistió tras reiniciar la app. Cerrar sesión devolvió el formulario. |
+| Yankay y eLearning | Ambos portales cargaron su contenido público y abrieron el Sistema de Autenticación ESPOCH dentro de su pestaña. La prueba se hizo sin credenciales reales. |
+| Pulsación configurable | La duración seleccionada de 2 segundos armó el gesto. Soltar fuera de la zona de cancelación completó la prueba sin cuenta regresiva. |
+| Cancelación por arrastre | Llegar a la zona izquierda cerró el panel y devolvió el control al mapa. El servicio de vibración de Android registró cero pulsos nuevos. |
+| Confirmación háptica | Android registró dos pulsos de 70 ms separados por una pausa de 110 ms. La intensidad física queda pendiente de una prueba en teléfono. |
+
+`dart analyze` sin observaciones, 39 pruebas de Flutter aprobadas y APK generado. La alerta sigue siendo local.
+
+## 9. Barra, mapa y tarjetas de Cuenta (12 de diciembre de 2026)
+
+- Las pruebas de Flutter verificaron el orden de las cinco secciones, el botón elevado de Mapa con texto al 130 %, la navegación desde las tarjetas y el gesto de alerta.
+- Las rutas heredadas `/help` y `/settings` siguen abriendo su sección de Cuenta. Atrás vuelve al menú de tarjetas.
+- En el emulador Pixel con Android API 36, se eligieron ambos mapas desde Configuración y se abrieron con el botón central. TalkBoard volvió a la vista de origen. Una pulsación prolongada de Cuenta completó la alerta de prueba.
+- Con el texto de Android al 130 %, la barra, los controles de Mapa y las tres tarjetas de Cuenta siguieron visibles.
+- `dart analyze` sin observaciones, 39 pruebas aprobadas y APK generado.
