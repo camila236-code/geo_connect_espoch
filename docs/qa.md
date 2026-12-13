@@ -215,3 +215,15 @@ Validación en un emulador Pixel con Android API 36 y el APK de depuración.
 | Acerca de | Muestra logo, versión 1.0.0, aviso de proyecto académico no oficial y acceso a licencias. [Captura](evidencia/42_acerca_de.png) |
 
 `dart analyze` sin observaciones, 63 pruebas de Flutter aprobadas y APK generado. Pendiente: los textos propios de Material (por ejemplo «View licenses») siguen en inglés.
+
+## 11. Modelos 3D de los edificios (13 de diciembre de 2026)
+
+| Prueba en Android API 36 | Resultado |
+|---|---|
+| Mapa 3D | El mapa 3D (que reemplaza al 2.5D) muestra el edificio principal de la FIE (B20), Modular de aulas (B45), Lab. de Diseño Gráfico (B46) y Lab. de Electrónica (B47) como modelos en su lugar real; el resto sigue en extrusión. [Captura](evidencia/43_campus_3d.png) |
+| Ficha desde el modo 3D | Tocar el Modular abrió su ficha (B45/E02) con **Ver modelo 3D**. |
+| Búsqueda, pisos y GPS en 3D | «B46» llevó la cámara al laboratorio y abrió su ficha; PB ocultó el modelo del Modular y mostró sus espacios interiores. |
+| Menú de pisos y zoom | El menú «Pisos» se abre y se cierra; al elegir P1 todos los modelos muestran su planta hasta P1 sin cubierta y las aulas del Modular aparecen a su altura. **+**/**−** acercan y alejan. [Captura](evidencia/45_mapa3d_piso_p1.png) |
+| Visor por pisos | En el Modular, **P1** ocultó la cubierta y el piso superior y mostró el interior. [Captura](evidencia/44_modelo3d_piso.png) |
+
+`dart analyze` sin observaciones y 75 pruebas aprobadas. Diseño Gráfico quedó en el espacio libre al oeste del edificio principal y se ocultó el bloque en L (`bldg_119`) junto al Modular. Pendiente: confirmar el edificio de los otros 2 modelos y revisar en sitio la orientación de los rectangulares (B46, B47), que pueden quedar a 180°.

@@ -7,12 +7,12 @@
 ```text
 GeoConnectApp (MaterialApp.router)
 └─ GoRouter
-   ├─ /            → Abre el mapa elegido en Configuración (2.5D por defecto)
+   ├─ /            → Abre el mapa elegido en Configuración (3D por defecto)
    ├─ /home        → Redirección heredada al mapa de inicio
    ├─ /talkboard   → TalkBoardPage (cuadrícula + frase + TTS)
    ├─ /voice       → VoicePage (STT, pendiente Gaby)
    ├─ /map         → GeoPage (OSM)
-   ├─ /map25d      → Campus25dPage (MapLibre)
+   ├─ /map3d       → Campus3dPage (MapLibre GL JS + three.js en vista web; /map25d redirige)
    ├─ /yankay      → Sistema académico en una vista web integrada
    ├─ /calendario  → Calendario académico disponible sin conexión
    ├─ /elearning   → Aula virtual en una vista web integrada
