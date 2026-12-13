@@ -1,6 +1,7 @@
 import 'package:geo_connect_espoch/modules/calendario/datos_calendario.dart';
 import 'package:geo_connect_espoch/services/enlace_externo.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:geo_connect_espoch/widgets/encabezado_poli.dart';
 
 class CalendarioPage extends StatelessWidget {
   const CalendarioPage({super.key, this.hoy, this.abrir = abrirEnlaceExterno});
@@ -36,6 +37,37 @@ class CalendarioPage extends StatelessWidget {
     return '${_fechaCorta(inicio)} – ${_fechaCorta(fin)}';
   }
 
+  Widget _tarjetaProxima(ThemeData tema, FechaAcademica fecha, DateTime dia) {
+    return Card(
+      color: tema.colorScheme.primaryContainer,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      semanticContainer: false,
+      child: Semantics(
+        container: true,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Próximo', style: tema.textTheme.labelMedium),
+              Text(
+                fecha.titulo,
+                style: tema.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(_rango(fecha)),
+              Text(
+                cuentaRegresiva(fecha, dia),
+                style: TextStyle(color: tema.colorScheme.primary),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _verFuente(BuildContext context) async {
     try {
       if (await abrir(calendarioOficial)) return;
@@ -51,14 +83,16 @@ class CalendarioPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    final dia = hoy ?? DateTime.now();
+    final proximas = fechasDesde(dia);
     final porMes = <(int, int), List<FechaAcademica>>{};
-    for (final fecha in fechasDesde(hoy ?? DateTime.now())) {
+    for (final fecha in proximas) {
       final mes = (fecha.inicio.year, fecha.inicio.month);
       porMes.putIfAbsent(mes, () => []).add(fecha);
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Calendario académico')),
+      appBar: const EncabezadoPoli(titulo: 'Calendario académico'),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
@@ -68,8 +102,10 @@ class CalendarioPage extends StatelessWidget {
               style: tema.textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
-            if (porMes.isEmpty)
-              const Text('No hay próximas fechas en esta copia'),
+            if (proximas.isEmpty)
+              const Text('No hay próximas fechas en esta copia')
+            else
+              _tarjetaProxima(tema, proximas.first, dia),
             for (final MapEntry(key: (anio, mes), value: fechas)
                 in porMes.entries) ...[
               Padding(

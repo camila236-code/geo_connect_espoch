@@ -40,3 +40,21 @@ List<FechaAcademica> fechasDesde(DateTime hoy) {
   return _fechas.where((fecha) => !fecha.fin.isBefore(dia)).toList()
     ..sort((a, b) => a.inicio.compareTo(b.inicio));
 }
+
+String cuentaRegresiva(FechaAcademica fecha, DateTime hoy) {
+  DateTime diaUtc(DateTime valor) =>
+      DateTime.utc(valor.year, valor.month, valor.day);
+
+  final dia = diaUtc(hoy);
+  final inicio = diaUtc(fecha.inicio);
+  final fin = diaUtc(fecha.fin);
+  if (dia.isAfter(fin)) return 'Ya pasó';
+  if (inicio != fin && !dia.isBefore(inicio)) return 'En curso';
+
+  final dias = inicio.difference(dia).inDays;
+  return switch (dias) {
+    0 => 'Es hoy',
+    1 => 'Falta 1 día',
+    _ => 'Faltan $dias días',
+  };
+}
