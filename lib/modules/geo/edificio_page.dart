@@ -2,6 +2,7 @@ import 'package:geo_connect_espoch/models/aula.dart';
 import 'package:geo_connect_espoch/modules/geo/datos_aulas.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:geo_connect_espoch/widgets/encabezado_poli.dart';
 
 /// Lista de aulas de un edificio con búsqueda por código o nombre.
 class EdificioPage extends StatefulWidget {
@@ -21,7 +22,7 @@ class _EdificioPageState extends State<EdificioPage> {
     final edificio = edificioPorId(widget.edificioId);
     if (edificio == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Edificio')),
+        appBar: const EncabezadoPoli(titulo: 'Edificio'),
         body: const Center(child: Text('No se encontró el edificio.')),
       );
     }
@@ -43,12 +44,8 @@ class _EdificioPageState extends State<EdificioPage> {
     final sinResultados = pisos.every((p) => p.$2.isEmpty);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          edificio.nombre,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
+      appBar: EncabezadoPoli(
+        titulo: edificio.nombre,
         leading: IconButton(
           tooltip: 'Volver a los bloques',
           icon: const Icon(Icons.arrow_back),

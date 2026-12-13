@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Mapa 3D</title>
+<link rel="stylesheet" href="./maplibre-gl.css">
+<style>
+  html, body, #mapa { margin: 0; height: 100%; }
+  body { background: #eef2f6; font-family: Roboto, system-ui, sans-serif; }
+  .yo { width: 18px; height: 18px; border-radius: 50%; background: #1d4ed8; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(29,78,216,.25); }
+</style>
+<script src="./maplibre-gl.js"></script>
+<script type="importmap">{ "imports": { "three": "./three.module.min.js" } }</script>
+</head>
+<body>
+<div id="mapa" aria-label="Mapa 3D del campus ESPOCH"></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from './loaders/GLTFLoader.js';
+
+const parametros = new URLSearchParams(location.search);
+// [{id, archivo, lat, lon, rotacion}]: centro de la huella y giro medido (modelos_3d.dart).
+const modelos = JSON.parse(parametros.get('modelos') || '[]');
+// Edificios que no se dibujan ni se pueden tocar (su modelo vecino ya los incluye).
+const ocultos = JSON.parse(parametros.get('ocultos') || '[]');
+// Nodos de piso de cada modelo, de abajo arriba (ver assets/modelos3d/LEEME.md).
+const ORDEN_PISOS = ['Planta_baja', 'Primera_planta', 'Segunda_planta', 'Tercera_planta'];
+// Alto de cada piso en los modelos, para dibujar los espacios de la FIE a su altura.
+const ALTO_PISO = 3.7;
+const avisar = (datos) => window.Geo?.postMessage(JSON.stringify(datos));
+
+const mapa = new maplibregl.Map({
+  container: 'mapa',
+  center: [-78.67625, -1.65555],
+  zoom: 17.5,
+  pitch: 52,
+  bearing: -18,
+  maxPitch: 75,
+  attributionControl: { compact: true },
+  style: {
+    version: 8,
+    sources: {
+      esri: {
+        type: 'raster',
+        tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}'],
+        tileSize: 256, maxzoom: 16, attribution: '© Esri © OpenStreetMap',
+      },
+      campus: { type: 'geojson', data: '../gis/campus_buildings.geojson' },
+      fie: { type: 'geojson', data: '../gis/fie_aulas_all.geojson' },
+    },
+    layers: [
+      { id: 'fondo', type: 'background', paint: { 'background-color': '#EEF2F6' } },
+      { id: 'esri', type: 'raster', source: 'esri', paint: { 'raster-opacity': 0.9 } },
+      // Huellas invisibles: permiten tocar también los edificios que se ven como modelo.
+      { id: 'huellas', type: 'fill', source: 'campus', paint: { 'fill-opacity': 0 } },
+      {
+        id: 'edificios', type: 'fill-extrusion', source: 'campus',
+        paint: {
+          'fill-extrusion-color': ['case', ['==', ['get', 'is_fie'], true], '#A62230', '#94A3B8'],
+          'fill-extrusion-height': ['get', 'height_m'],
+          'fill-extrusion-base': ['get', 'base_height_m'],
+          'fill-extrusion-opacity': 0.88,
+        },
+      },
+      {
+        id: 'espacios', type: 'fill-extrusion', source: 'fie',
+        filter: ['==', ['get', 'floor'], -1],
+        paint: {
+          'fill-extrusion-color': ['match', ['get', 'category'],
+            'aula', '#3949AB', 'laboratorio', '#00897B', 'bano', '#F59E0B', 'oficina', '#10B981',
+            'gradas', '#8E24AA', 'circulacion', '#64748B', '#FB8C00'],
+          // Losa fina de color sobre el piso del modelo, a la altura de su planta.
+          'fill-extrusion-base': ['+', ['*', ['get', 'floor'], ALTO_PISO], 0.3],
+          'fill-extrusion-height': ['+', ['*', ['get', 'floor'], ALTO_PISO], 0.6],
+          'fill-extrusion-opacity': 0.94,
+        },
+      },
+    ],
+  },
+});
+const listo = new Promise((r) => mapa.on('load', r));
+
+// Origen común de la escena three.js; cada modelo se ubica en metros desde aquí.
+const origenLngLat = [-78.67625, -1.65555];
+const origen = maplibregl.MercatorCoordinate.fromLngLat(origenLngLat, 0);
+const metro = origen.meterInMercatorCoordinateUnits();
+const metrosPorGradoLat = 110540;
+const metrosPorGradoLon = 111320 * Math.cos(origenLngLat[1] * Math.PI / 180);
+const objetos = {};
+let pisoActivo = null;
+
+// Con un piso activo, cada modelo muestra solo sus plantas hasta ese piso y
+// oculta la cubierta, como el visor por pisos.
+function mostrarPiso(objeto) {
+  for (const nodo of objeto.children) {
+    const i = ORDEN_PISOS.findIndex((p) => nodo.name.endsWith(`_${p}`));
+    nodo.visible = pisoActivo === null || (i >= 0 && i <= pisoActivo);
+  }
+}
+
+// Oculta los edificios de `ocultos` y los que ya tienen modelo.
+function actualizarFiltros() {
+  const fuera = [...ocultos, ...Object.keys(objetos)];
+  mapa.setFilter('edificios', ['!', ['in', ['get', 'id'], ['literal', fuera]]]);
+  mapa.setFilter('huellas', ['!', ['in', ['get', 'id'], ['literal', ocultos]]]);
+  mapa.setFilter('espacios', ['==', ['get', 'floor'], pisoActivo ?? -1]);
+  Object.values(objetos).forEach(mostrarPiso);
+  mapa.triggerRepaint();
+}
+
+const capaModelos = {
+  id: 'modelos-3d',
+  type: 'custom',
+  renderingMode: '3d',
+  onAdd(map, gl) {
+    this.camara = new THREE.Camera();
+    this.escena = new THREE.Scene();
+    this.escena.add(new THREE.HemisphereLight(0xffffff, 0x8d7b7f, 2.2));
+    const sol = new THREE.DirectionalLight(0xffffff, 1.6);
+    sol.position.set(40, 80, 30);
+    this.escena.add(sol);
+    this.renderer = new THREE.WebGLRenderer({ canvas: map.getCanvas(), context: gl, antialias: true });
+    this.renderer.autoClear = false;
+
+    const cargador = new GLTFLoader();
+    for (const m of modelos) {
+      cargador.load(`../modelos3d/${m.archivo}`, (gltf) => {
+        const objeto = gltf.scene;
+        // Antihorario visto desde arriba: lleva el eje este (x) hacia el norte (-z).
+        objeto.rotation.y = THREE.MathUtils.degToRad(m.rotacion);
+        objeto.position.set(
+          (m.lon - origenLngLat[0]) * metrosPorGradoLon, 0,
+          -(m.lat - origenLngLat[1]) * metrosPorGradoLat,
+        );
+        this.escena.add(objeto);
+        // La extrusión se oculta solo cuando el modelo ya cargó.
+        objetos[m.id] = objeto;
+        actualizarFiltros();
+      });
+    }
+  },
+  render(gl, matriz) {
+    const base = new THREE.Matrix4()
+      .makeTranslation(origen.x, origen.y, origen.z)
+      .scale(new THREE.Vector3(metro, -metro, metro))
+      .multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2));
+    this.camara.projectionMatrix = new THREE.Matrix4().fromArray(matriz).multiply(base);
+    this.renderer.resetState();
+    this.renderer.render(this.escena, this.camara);
+  },
+};
+
+mapa.on('load', () => {
+  mapa.addLayer(capaModelos);
+  actualizarFiltros();
+});
+
+mapa.on('click', (e) => {
+  const espacio = mapa.queryRenderedFeatures(e.point, { layers: ['espacios'] })[0];
+  const f = espacio ?? mapa.queryRenderedFeatures(e.point, { layers: ['huellas'] })[0];
+  if (!f) return;
+  avisar({ ...f.properties, tipo: espacio ? 'espacio' : 'edificio', lat: e.lngLat.lat, lon: e.lngLat.lng });
+});
+
+// Órdenes que envía Flutter con runJavaScript.
+let marcadorYo;
+window.geo = {
+  async irA(lat, lon, zoom) {
+    await listo;
+    mapa.flyTo({ center: [lon, lat], zoom, pitch: 55, bearing: -18, duration: 700 });
+  },
+  async piso(n) {
+    await listo;
+    pisoActivo = n;
+    actualizarFiltros();
+  },
+  async zoom(delta) {
+    await listo;
+    mapa.easeTo({ zoom: mapa.getZoom() + delta, duration: 300 });
+  },
+  async ubicacion(lat, lon) {
+    await listo;
+    if (!marcadorYo) {
+      const punto = document.createElement('div');
+      punto.className = 'yo';
+      punto.setAttribute('aria-label', 'Tu ubicación');
+      marcadorYo = new maplibregl.Marker({ element: punto });
+    }
+    marcadorYo.setLngLat([lon, lat]).addTo(mapa);
+    mapa.flyTo({ center: [lon, lat], zoom: 18, pitch: 50, duration: 700 });
+  },
+};
+</script>
+</body>
+</html>

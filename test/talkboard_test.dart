@@ -21,13 +21,15 @@ void main() {
 
   testWidgets('Frase rápida y categoría Áreas FIE funcionan', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: TalkBoardPage()));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('¿Dónde está Telemática?'));
     await tester.pump();
     expect(find.text('¿Dónde está Telemática?'), findsNWidgets(2));
-    expect(find.text('Mapa 2.5D'), findsOneWidget);
+    expect(find.text('Mapa 3D'), findsOneWidget);
 
     await tester.tap(find.text('Áreas FIE'));
     await tester.pumpAndSettle();
@@ -73,5 +75,38 @@ void main() {
     await tester.pump();
 
     expect(find.text('Primero elige un pictograma'), findsOneWidget);
+  });
+
+  testWidgets('con texto a 1.6 las etiquetas caben en un teléfono de 320 dp', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 2;
+    tester.view.physicalSize = const Size(640, 1400);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await tester.pumpWidget(const MaterialApp(home: TalkBoardPage()));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    final etiqueta = find.text('Lab. de Redes');
+    await tester.scrollUntilVisible(
+      etiqueta,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    final boton = find.ancestor(
+      of: etiqueta,
+      matching: find.byType(ElevatedButton),
+    );
+    expect(
+      tester.getRect(etiqueta).bottom,
+      lessThanOrEqualTo(tester.getRect(boton).bottom),
+    );
   });
 }

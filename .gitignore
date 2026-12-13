@@ -71,3 +71,6 @@ __pycache__/
 
 # Widget Preview related
 .widget_preview/
+
+# Bocetos locales del asistente
+/.superpowers/

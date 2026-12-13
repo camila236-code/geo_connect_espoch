@@ -155,7 +155,7 @@ class _BarraPrincipalState extends State<BarraPrincipal>
       'cuenta' => 4,
       _ => 2,
     };
-    final fondoBarra = indice == 2 ? colores.primary : const Color(0xFF075A35);
+    final fondoBarra = colores.primary;
     final duracion = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 240);

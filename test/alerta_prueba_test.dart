@@ -25,8 +25,8 @@ void main() {
           routes: [
             GoRoute(path: '/', builder: (_, _) => const Text('Mapa de prueba')),
             GoRoute(
-              path: '/map25d',
-              builder: (_, _) => const Text('Mapa 2.5D de prueba'),
+              path: '/map3d',
+              builder: (_, _) => const Text('Mapa 3D de prueba'),
             ),
             GoRoute(
               path: '/cuenta',
@@ -51,18 +51,18 @@ void main() {
     expect(alerta.mensaje, AlertaPrueba.mensajePredeterminado);
   });
 
-  testWidgets('Atrás cierra el resultado sin quitar el mapa 2.5D apilado', (
+  testWidgets('Atrás cierra el resultado sin quitar el mapa 3D apilado', (
     tester,
   ) async {
     await montar(tester);
-    router.push('/map25d');
+    router.push('/map3d');
     await tester.pumpAndSettle();
     alerta.completar();
     await tester.pump();
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(alerta.fase, FaseAlertaPrueba.reposo);
-    expect(find.text('Mapa 2.5D de prueba'), findsOneWidget);
+    expect(find.text('Mapa 3D de prueba'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('Mapa de prueba'), findsOneWidget);

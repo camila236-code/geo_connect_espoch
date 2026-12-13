@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_to_text.dart';
+import 'package:geo_connect_espoch/widgets/encabezado_poli.dart';
 
 /// Estados visibles del dictado. Cada uno tiene texto, icono y color propios
 /// para que la interfaz comunique qué está pasando sin depender solo del audio.
@@ -290,8 +291,8 @@ class _VoicePageState extends State<VoicePage> {
     final colorEstado = _colorEstado(tema.colorScheme);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Voz a texto'),
+      appBar: EncabezadoPoli(
+        titulo: 'Voz a texto',
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           tooltip: 'Volver a TalkBoard',

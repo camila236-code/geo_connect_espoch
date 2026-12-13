@@ -204,14 +204,16 @@ class _GeoPageState extends State<GeoPage> {
   Widget build(BuildContext context) {
     final colores = Theme.of(context).colorScheme;
     return Scaffold(
+      // El mapa se ve detrás de las esquinas curvas de la cabecera.
+      extendBodyBehindAppBar: true,
       appBar: EncabezadoPoli(
         titulo: 'GeoESPOCH',
         acciones: [
           TextButton.icon(
             style: TextButton.styleFrom(foregroundColor: colores.onPrimary),
-            onPressed: () => context.push('/map25d'),
+            onPressed: () => context.push('/map3d'),
             icon: const Icon(Icons.layers_outlined),
-            label: const Text('Mapa 2.5D'),
+            label: const Text('Mapa 3D'),
           ),
         ],
       ),
@@ -242,7 +244,7 @@ class _GeoPageState extends State<GeoPage> {
           ),
           if (!_enLinea)
             PositionedDirectional(
-              top: 12,
+              top: MediaQuery.paddingOf(context).top + EncabezadoPoli.alto + 12,
               start: 14,
               end: 14,
               child: Align(

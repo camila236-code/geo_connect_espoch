@@ -7,12 +7,12 @@
 ```text
 GeoConnectApp (MaterialApp.router)
 └─ GoRouter
-   ├─ /            → Abre el mapa elegido en Configuración (2.5D por defecto)
+   ├─ /            → Abre el mapa elegido en Configuración (3D por defecto)
    ├─ /home        → Redirección heredada al mapa de inicio
    ├─ /talkboard   → TalkBoardPage (cuadrícula + frase + TTS)
    ├─ /voice       → VoicePage (STT, pendiente Gaby)
    ├─ /map         → GeoPage (OSM)
-   ├─ /map25d      → Campus25dPage (MapLibre)
+   ├─ /map3d       → Campus3dPage (MapLibre GL JS + three.js en vista web; /map25d redirige)
    ├─ /yankay      → Sistema académico en una vista web integrada
    ├─ /calendario  → Calendario académico disponible sin conexión
    ├─ /elearning   → Aula virtual en una vista web integrada
@@ -21,7 +21,7 @@ GeoConnectApp (MaterialApp.router)
    └─ /settings    → Redirección a Cuenta → Configuración
 ```
 
-Las cinco secciones comparten una barra con **Mapa** en un botón circular elevado en el centro. La barra inferior es roja en Mapa y verde en Yankay, Calendario, eLearning y Cuenta. La app abre en el mapa según la vista de inicio guardada. El rojo institucional identifica las acciones y los encabezados de Mapa y Cuenta. La alerta usa un rojo más oscuro y un icono de emergencia. **TalkBoard** y el GPS están en las esquinas inferiores de ambas vistas. La barra de TalkBoard da acceso a **Voz a texto**.
+Las cinco secciones comparten una barra con **Mapa** en un botón circular elevado en el centro. La barra inferior usa el rojo institucional en todas las pestañas. La app abre en el mapa según la vista de inicio guardada. Todas las pantallas comparten la cabecera curva `EncabezadoPoli`: degradado del rojo `#A62230` al vino `#7D1726`, esquinas inferiores redondeadas, subtítulo «ESPOCH · Telemática» (o el dominio en los portales) y el título. En los mapas, el mapa se ve detrás de las esquinas de la cabecera. Las pantallas cambian con un desvanecido con desplazamiento lateral (`TransicionEspoch`), que se desactiva con «reducir movimiento». La alerta usa un rojo más oscuro y un icono de emergencia. **TalkBoard** y el GPS están en las esquinas inferiores de ambas vistas. La barra de TalkBoard da acceso a **Voz a texto**.
 
 La barra redondeada cambia de color de forma gradual y su indicador se desliza al icono seleccionado. Cada icono reproduce un movimiento breve al seleccionarlo. Las fichas de ambos mapas se abren en paneles flotantes que se amplían al arrastrarlos. En Cuenta, la tarjeta seleccionada se expande a su pantalla y se recoge al volver. Las transiciones respetan la preferencia de movimiento reducido del sistema.
 
@@ -88,3 +88,11 @@ El archivo `lib/modules/talkboard/talkboard_page.dart` implementa:
 1. Tocar 3 pictogramos → la frase contiene las 3 etiquetas en orden.
 2. Tocar “Borrar” → la frase queda vacía.
 3. Tocar “Reproducir frase” con frase vacía → no lanza TTS y muestra aviso.
+
+## Identidad visual
+
+- **Logo:** pin blanco con el Chimborazo nevado sobre degradado rojo-vino (`assets/branding/logo.svg`). Es un símbolo original del proyecto; no reproduce el escudo de la ESPOCH.
+- **Ícono y pantalla de carga:** generados desde `assets/branding/*.png` con `flutter_launcher_icons` y `flutter_native_splash` (configuración en `pubspec.yaml`). Para regenerarlos: `dart run flutter_launcher_icons && dart run flutter_native_splash:create`.
+- **Nombre visible:** «Geo Connect».
+- **Accesibilidad:** alto contraste y tamaño de texto (0,8×–1,6×, multiplicado por la escala del sistema) se guardan en Hive y se aplican a toda la app.
+- **Calendario:** la tarjeta «Próximo» muestra el siguiente evento con su cuenta regresiva.

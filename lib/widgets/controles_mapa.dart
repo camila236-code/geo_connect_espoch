@@ -54,3 +54,47 @@ class ControlesMapa extends StatelessWidget {
     );
   }
 }
+
+/// Botones para acercar y alejar el mapa, para quien no puede pellizcar.
+class BotonesZoom extends StatelessWidget {
+  const BotonesZoom({
+    super.key,
+    required this.alAcercar,
+    required this.alAlejar,
+  });
+
+  final VoidCallback alAcercar;
+  final VoidCallback alAlejar;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = Theme.of(context).colorScheme;
+    return Material(
+      elevation: 2,
+      color: colores.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: colores.outlineVariant),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            tooltip: 'Acercar',
+            constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+            color: colores.primary,
+            onPressed: alAcercar,
+            icon: const Icon(Icons.add_rounded),
+          ),
+          IconButton(
+            tooltip: 'Alejar',
+            constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+            color: colores.primary,
+            onPressed: alAlejar,
+            icon: const Icon(Icons.remove_rounded),
+          ),
+        ],
+      ),
+    );
+  }
+}

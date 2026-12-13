@@ -2,18 +2,22 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:geo_connect_espoch/modules/alerts/alerta_prueba.dart';
 import 'package:geo_connect_espoch/modules/calendario/calendario_page.dart';
 import 'package:geo_connect_espoch/modules/geo/aula_detalle_page.dart';
-import 'package:geo_connect_espoch/modules/geo/campus_25d_page.dart';
+import 'package:geo_connect_espoch/modules/geo/campus_3d_page.dart';
 import 'package:geo_connect_espoch/modules/geo/edificio_page.dart';
 import 'package:geo_connect_espoch/modules/geo/facultad_page.dart';
 import 'package:geo_connect_espoch/modules/geo/geo_page.dart';
 import 'package:geo_connect_espoch/modules/geo/ingreso_page.dart';
 import 'package:geo_connect_espoch/modules/geo/mapa_inicio.dart';
+import 'package:geo_connect_espoch/modules/geo/modelo3d_page.dart';
 import 'package:geo_connect_espoch/modules/geo/planos_fie_page.dart';
 import 'package:geo_connect_espoch/modules/servicios/portal_page.dart';
 import 'package:geo_connect_espoch/modules/settings/cuenta_page.dart';
+import 'package:geo_connect_espoch/modules/settings/settings_page.dart';
 import 'package:geo_connect_espoch/modules/talkboard/talkboard_page.dart';
 import 'package:geo_connect_espoch/modules/voice/voice_page.dart';
 import 'package:geo_connect_espoch/widgets/barra_principal.dart';
+import 'package:geo_connect_espoch/widgets/escala_texto.dart';
+import 'package:geo_connect_espoch/widgets/transicion_espoch.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,6 +48,7 @@ GoRouter _crearRouter(Box<String>? preferencias, AlertaPrueba alerta) =>
           redirect: (context, state) => MapaInicio.leer(preferencias).ruta,
         ),
         GoRoute(path: '/home', redirect: (context, state) => '/'),
+        GoRoute(path: '/map25d', redirect: (context, state) => '/map3d'),
         GoRoute(
           path: '/talkboard',
           builder: (context, state) => const TalkBoardPage(),
@@ -73,8 +78,8 @@ GoRouter _crearRouter(Box<String>? preferencias, AlertaPrueba alerta) =>
             ),
             GoRoute(path: '/map', builder: (context, state) => const GeoPage()),
             GoRoute(
-              path: '/map25d',
-              builder: (context, state) => const Campus25dPage(),
+              path: '/map3d',
+              builder: (context, state) => const Campus3dPage(),
             ),
             GoRoute(
               path: '/elearning',
@@ -164,6 +169,11 @@ GoRouter _crearRouter(Box<String>? preferencias, AlertaPrueba alerta) =>
           ],
         ),
         GoRoute(
+          path: '/modelo3d/:edificioId',
+          builder: (context, state) =>
+              Modelo3dPage(edificioId: state.pathParameters['edificioId']!),
+        ),
+        GoRoute(
           path: '/help',
           redirect: (context, state) => '/cuenta?seccion=alerta',
         ),
@@ -206,25 +216,61 @@ class _GeoConnectAppState extends State<GeoConnectApp> {
 
   @override
   Widget build(BuildContext context) {
+    final preferencias = widget.preferencias;
+    if (preferencias == null) return _app(altoContraste: false, tamanoTexto: 1);
+    return ValueListenableBuilder<Box<String>>(
+      valueListenable: preferencias.listenable(
+        keys: [SettingsPage.claveAltoContraste, SettingsPage.claveTamanoTexto],
+      ),
+      builder: (context, caja, _) => _app(
+        altoContraste: caja.get(SettingsPage.claveAltoContraste) == 'true',
+        tamanoTexto:
+            double.tryParse(caja.get(SettingsPage.claveTamanoTexto) ?? '') ?? 1,
+      ),
+    );
+  }
+
+  Widget _app({required bool altoContraste, required double tamanoTexto}) {
     const rojo = Color(0xFFA62230);
     const rojoOscuro = Color(0xFF7D1726);
-    final colores = ColorScheme.fromSeed(seedColor: rojo).copyWith(
-      primary: rojo,
-      onPrimary: Colors.white,
-      primaryContainer: const Color(0xFFF6DFE2),
-      onPrimaryContainer: const Color(0xFF55121D),
-      tertiary: rojoOscuro,
-      onTertiary: Colors.white,
-      tertiaryContainer: const Color(0xFFF9E6E7),
-      onTertiaryContainer: rojoOscuro,
-      surface: Colors.white,
-    );
+    final colores = altoContraste
+        ? ColorScheme.fromSeed(seedColor: rojo, contrastLevel: 1).copyWith(
+            primary: rojoOscuro,
+            onPrimary: Colors.white,
+            tertiary: rojoOscuro,
+            onTertiary: Colors.white,
+            surface: Colors.white,
+          )
+        : ColorScheme.fromSeed(seedColor: rojo).copyWith(
+            primary: rojo,
+            onPrimary: Colors.white,
+            primaryContainer: const Color(0xFFF6DFE2),
+            onPrimaryContainer: const Color(0xFF55121D),
+            tertiary: rojoOscuro,
+            onTertiary: Colors.white,
+            tertiaryContainer: const Color(0xFFF9E6E7),
+            onTertiaryContainer: rojoOscuro,
+            surface: Colors.white,
+          );
     return MaterialApp.router(
       title: 'Geo Connect ESPOCH',
       debugShowCheckedModeBanner: false,
+      // Multiplica la escala del sistema para no perder la preferencia del teléfono.
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          textScaler: EscalaTexto(
+            MediaQuery.textScalerOf(context),
+            tamanoTexto,
+          ),
+        ),
+        child: child!,
+      ),
       theme: ThemeData(
         colorScheme: colores,
         useMaterial3: true,
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: {TargetPlatform.android: TransicionEspoch()},
+        ),
         appBarTheme: const AppBarThemeData(
           scrolledUnderElevation: 0,
           titleTextStyle: TextStyle(

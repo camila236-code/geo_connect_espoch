@@ -51,14 +51,16 @@ void main() {
 
   testWidgets('La lista de bloques de la FIE muestra los edificios',
       (tester) async {
+    _tamanoTelefono(tester);
     await tester.pumpWidget(
       MaterialApp(home: FacultadPage(lugar: lugarFie)),
     );
 
+    expect(find.textContaining('¿En qué bloque'), findsOneWidget);
     expect(find.text('Bloque 1'), findsOneWidget);
     expect(find.text('Bloque 2'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Bloque 3'), 200);
     expect(find.text('Bloque 3'), findsOneWidget);
-    expect(find.textContaining('¿En qué bloque'), findsOneWidget);
   });
 
   testWidgets('La lista de aulas muestra el aviso de validación',
@@ -74,11 +76,22 @@ void main() {
   });
 
   testWidgets('Cada bloque de la FIE ofrece ver su ingreso', (tester) async {
+    _tamanoTelefono(tester);
     await tester.pumpWidget(
       MaterialApp(home: FacultadPage(lugar: lugarFie)),
     );
 
-    expect(find.text('Ver ingreso'), findsNWidgets(3));
+    for (final nombre in ['Bloque 1', 'Bloque 2', 'Bloque 3']) {
+      await tester.scrollUntilVisible(find.text(nombre), 200);
+      final tarjeta = find.ancestor(
+        of: find.text(nombre),
+        matching: find.byType(Card),
+      );
+      expect(
+        find.descendant(of: tarjeta, matching: find.text('Ver ingreso')),
+        findsOneWidget,
+      );
+    }
   });
 
   testWidgets('La galería del ingreso avisa cuando falta la foto',
@@ -140,6 +153,7 @@ void main() {
 
   testWidgets('La facultad ofrece abrir los planos de la FIE',
       (tester) async {
+    _tamanoTelefono(tester);
     await tester.pumpWidget(
       MaterialApp(home: FacultadPage(lugar: lugarFie)),
     );
@@ -178,4 +192,12 @@ void main() {
     expect((campus['features'] as List).length, 149);
     expect((fie['features'] as List).length, 29);
   });
+}
+
+/// Pantalla de un teléfono como el Pixel del emulador (360x800 dp).
+void _tamanoTelefono(WidgetTester tester) {
+  tester.view.devicePixelRatio = 3;
+  tester.view.physicalSize = const Size(1080, 2400);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  addTearDown(tester.view.resetPhysicalSize);
 }

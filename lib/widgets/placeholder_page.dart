@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:geo_connect_espoch/widgets/encabezado_poli.dart';
 
 /// Pantalla temporal para módulos que aún implementan otros integrantes.
 class PlaceholderPage extends StatelessWidget {
@@ -19,11 +20,8 @@ class PlaceholderPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Semantics(
-          header: true,
-          child: Text(titulo),
-        ),
+      appBar: EncabezadoPoli(
+        titulo: titulo,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           tooltip: 'Volver al menú',

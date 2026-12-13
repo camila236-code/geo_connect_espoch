@@ -201,3 +201,29 @@ Validación en un emulador Pixel con Android API 36 y el APK de depuración.
 - En el emulador Pixel con Android API 36, se eligieron ambos mapas desde Configuración y se abrieron con el botón central. TalkBoard volvió a la vista de origen. Una pulsación prolongada de Cuenta completó la alerta de prueba.
 - Con el texto de Android al 130 %, la barra, los controles de Mapa y las tres tarjetas de Cuenta siguieron visibles.
 - `dart analyze` sin observaciones, 39 pruebas aprobadas y APK generado.
+
+## 10. Identidad visual y pulido (13 de diciembre de 2026)
+
+| Prueba en Android API 36 (`Pixel_API_36`) | Resultado |
+|---|---|
+| Pantalla de carga e ícono | La app arranca con el pin del Chimborazo sobre rojo; el cajón de apps muestra el ícono nuevo y el nombre «Geo Connect». [Captura](evidencia/37_carga_logo.png) |
+| Cabecera común | Mapa 2.5D, Calendario, Cuenta, Configuración y TalkBoard muestran la misma cabecera curva. En el mapa, el buscador queda debajo y el mapa se ve en las esquinas. [Mapa](evidencia/38_mapa_25d_cabecera.png) · [Cuenta](evidencia/40_cuenta.png) |
+| Barra inferior | Roja en las cinco pestañas. |
+| Transiciones | Al cambiar de pestaña, la pantalla entra con desvanecido y desplazamiento lateral. |
+| Próximo evento | Con fecha 13/12/2026, Calendario destaca «Inicio del receso académico · Faltan 12 días». [Captura](evidencia/39_calendario_proximo.png) |
+| Alto contraste | Al activarlo, cabecera, barra y controles pasan a vino oscuro al instante. [Captura](evidencia/41_alto_contraste.png) |
+| Acerca de | Muestra logo, versión 1.0.0, aviso de proyecto académico no oficial y acceso a licencias. [Captura](evidencia/42_acerca_de.png) |
+
+`dart analyze` sin observaciones, 63 pruebas de Flutter aprobadas y APK generado. Pendiente: los textos propios de Material (por ejemplo «View licenses») siguen en inglés.
+
+## 11. Modelos 3D de los edificios (13 de diciembre de 2026)
+
+| Prueba en Android API 36 | Resultado |
+|---|---|
+| Mapa 3D | El mapa 3D (que reemplaza al 2.5D) muestra el edificio principal de la FIE (B20), Modular de aulas (B45), Lab. de Diseño Gráfico (B46) y Lab. de Electrónica (B47) como modelos en su lugar real; el resto sigue en extrusión. [Captura](evidencia/43_campus_3d.png) |
+| Ficha desde el modo 3D | Tocar el Modular abrió su ficha (B45/E02) con **Ver modelo 3D**. |
+| Búsqueda, pisos y GPS en 3D | «B46» llevó la cámara al laboratorio y abrió su ficha; PB ocultó el modelo del Modular y mostró sus espacios interiores. |
+| Menú de pisos y zoom | El menú «Pisos» se abre y se cierra; al elegir P1 todos los modelos muestran su planta hasta P1 sin cubierta y las aulas del Modular aparecen a su altura. **+**/**−** acercan y alejan. [Captura](evidencia/45_mapa3d_piso_p1.png) |
+| Visor por pisos | En el Modular, **P1** ocultó la cubierta y el piso superior y mostró el interior. [Captura](evidencia/44_modelo3d_piso.png) |
+
+`dart analyze` sin observaciones y 75 pruebas aprobadas. Diseño Gráfico quedó en el espacio libre al oeste del edificio principal y se ocultó el bloque en L (`bldg_119`) junto al Modular. Pendiente: confirmar el edificio de los otros 2 modelos y revisar en sitio la orientación de los rectangulares (B46, B47), que pueden quedar a 180°.

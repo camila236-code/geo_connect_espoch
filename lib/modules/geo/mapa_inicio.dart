@@ -2,7 +2,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 enum MapaInicio {
   dosD('/map'),
-  dosYMedioD('/map25d');
+  tresD('/map3d');
 
   const MapaInicio(this.ruta);
 
@@ -10,5 +10,5 @@ enum MapaInicio {
   final String ruta;
 
   static MapaInicio leer(Box<String>? preferencias) =>
-      preferencias?.get(clave) == dosD.name ? dosD : dosYMedioD;
+      preferencias?.get(clave) == dosD.name ? dosD : tresD;
 }
