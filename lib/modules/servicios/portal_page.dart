@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:geo_connect_espoch/widgets/encabezado_poli.dart';
 
 class PortalPage extends StatefulWidget {
   const PortalPage({super.key, required this.titulo, required this.url});
@@ -141,21 +142,10 @@ class _PortalPageState extends State<PortalPage> {
         if (!salio && _puedeVolver) _volver();
       },
       child: Scaffold(
-        appBar: AppBar(
-          automaticallyImplyLeading: false,
-          title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(widget.titulo),
-              Text(
-                _pagina.host,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: tema.textTheme.bodySmall,
-              ),
-            ],
-          ),
-          actions: [
+        appBar: EncabezadoPoli(
+          titulo: widget.titulo,
+          subtitulo: _pagina.host,
+          acciones: [
             if (_puedeVolver)
               IconButton(
                 tooltip: 'Página anterior',

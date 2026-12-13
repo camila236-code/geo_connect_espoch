@@ -20,7 +20,7 @@ void main() {
   }
 
   testWidgets(
-    'mantiene Mapa al centro y cambia el color de la barra por ruta',
+    'mantiene Mapa al centro y usa la barra roja en todas las rutas',
     (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(360, 760);
@@ -32,14 +32,13 @@ void main() {
       final alerta = AlertaPrueba();
       addTearDown(alerta.dispose);
       const rojo = Color(0xFFA62230);
-      const verde = Color(0xFF075A35);
       for (final (ruta, seleccion, color) in const [
         ('/map', 'Mapa', rojo),
-        ('/yankay', 'Yankay', verde),
-        ('/calendario', 'Calendario', verde),
-        ('/elearning', 'eLearning', verde),
-        ('/cuenta', 'Cuenta', verde),
-        ('/cuenta/configuracion', 'Cuenta', verde),
+        ('/yankay', 'Yankay', rojo),
+        ('/calendario', 'Calendario', rojo),
+        ('/elearning', 'eLearning', rojo),
+        ('/cuenta', 'Cuenta', rojo),
+        ('/cuenta/configuracion', 'Cuenta', rojo),
         ('/map25d', 'Mapa', rojo),
       ]) {
         await tester.pumpWidget(

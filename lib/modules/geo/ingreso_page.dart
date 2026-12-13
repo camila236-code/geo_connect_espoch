@@ -2,6 +2,7 @@ import 'package:geo_connect_espoch/models/aula.dart';
 import 'package:geo_connect_espoch/modules/geo/datos_aulas.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:geo_connect_espoch/widgets/encabezado_poli.dart';
 
 /// Galería de fotos de un ingreso del edificio.
 ///
@@ -44,7 +45,7 @@ class _IngresoPageState extends State<IngresoPage> {
 
     if (edificio == null || ingreso == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Ingreso')),
+        appBar: const EncabezadoPoli(titulo: 'Ingreso'),
         body: const Center(child: Text('No se encontró el ingreso.')),
       );
     }
@@ -53,8 +54,8 @@ class _IngresoPageState extends State<IngresoPage> {
     final fotos = ingreso.fotos;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('${ingreso.titulo} · ${edificio.nombre}'),
+      appBar: EncabezadoPoli(
+        titulo: '${ingreso.titulo} · ${edificio.nombre}',
         leading: IconButton(
           tooltip: 'Volver',
           icon: const Icon(Icons.arrow_back),

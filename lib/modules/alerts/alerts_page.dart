@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_to_text.dart';
+import 'package:geo_connect_espoch/widgets/encabezado_poli.dart';
 
 /// Solicitud de ayuda con ubicación, confirmación y cola offline.
 class AlertsPage extends StatefulWidget {
@@ -184,8 +185,8 @@ class _AlertsPageState extends State<AlertsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Alertas'),
+      appBar: EncabezadoPoli(
+        titulo: 'Alertas',
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           tooltip: 'Volver al menú',

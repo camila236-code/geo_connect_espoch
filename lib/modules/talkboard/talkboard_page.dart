@@ -5,6 +5,7 @@ import 'package:geo_connect_espoch/models/pictogram.dart';
 import 'package:geo_connect_espoch/services/tts_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:geo_connect_espoch/widgets/encabezado_poli.dart';
 
 /// Cuadrícula de pictogramas que compone una frase y la reproduce con TTS.
 class TalkBoardPage extends StatefulWidget {
@@ -317,14 +318,14 @@ class _TalkBoardPageState extends State<TalkBoardPage> {
     final filtrados = _pictogramasFiltrados;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('TalkBoard Connect'),
+      appBar: EncabezadoPoli(
+        titulo: 'TalkBoard Connect',
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           tooltip: 'Volver al mapa',
           onPressed: () => context.canPop() ? context.pop() : context.go('/'),
         ),
-        actions: [
+        acciones: [
           IconButton(
             icon: const Icon(Icons.mic_none_rounded),
             tooltip: 'Voz a texto',

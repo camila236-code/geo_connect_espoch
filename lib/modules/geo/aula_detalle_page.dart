@@ -4,6 +4,7 @@ import 'package:geo_connect_espoch/modules/geo/plano_piso.dart';
 import 'package:geo_connect_espoch/services/tts_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:geo_connect_espoch/widgets/encabezado_poli.dart';
 
 /// Recorrido paso a paso desde la entrada del edificio hasta el aula.
 class AulaDetallePage extends StatefulWidget {
@@ -60,7 +61,7 @@ class _AulaDetallePageState extends State<AulaDetallePage> {
 
     if (edificio == null || aula == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Aula')),
+        appBar: const EncabezadoPoli(titulo: 'Aula'),
         body: const Center(child: Text('No se encontró el aula.')),
       );
     }
@@ -72,8 +73,8 @@ class _AulaDetallePageState extends State<AulaDetallePage> {
     final tema = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('${aula.codigo} · ${aula.pisoNombre}'),
+      appBar: EncabezadoPoli(
+        titulo: '${aula.codigo} · ${aula.pisoNombre}',
         leading: IconButton(
           tooltip: 'Volver a las aulas',
           icon: const Icon(Icons.arrow_back),
@@ -81,7 +82,7 @@ class _AulaDetallePageState extends State<AulaDetallePage> {
               ? context.pop()
               : context.go('/bloque/${edificio.id}'),
         ),
-        actions: [
+        acciones: [
           IconButton(
             tooltip: 'Escuchar toda la ruta',
             icon: const Icon(Icons.volume_up),

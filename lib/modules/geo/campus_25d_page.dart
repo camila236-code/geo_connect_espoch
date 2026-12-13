@@ -482,6 +482,8 @@ class _Campus25dPageState extends State<Campus25dPage> {
     final tema = Theme.of(context);
     final colores = tema.colorScheme;
     return Scaffold(
+      // El mapa se ve detrás de las esquinas curvas de la cabecera.
+      extendBodyBehindAppBar: true,
       appBar: EncabezadoPoli(
         titulo: 'Campus ESPOCH 2.5D',
         acciones: [
@@ -523,7 +525,7 @@ class _Campus25dPageState extends State<Campus25dPage> {
             onMapClick: _alTocarMapa,
           ),
           PositionedDirectional(
-            top: 12,
+            top: MediaQuery.paddingOf(context).top + EncabezadoPoli.alto + 12,
             start: 14,
             end: 14,
             child: Column(

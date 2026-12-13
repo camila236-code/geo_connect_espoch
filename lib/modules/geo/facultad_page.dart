@@ -1,6 +1,7 @@
 import 'package:geo_connect_espoch/modules/geo/datos_aulas.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:geo_connect_espoch/widgets/encabezado_poli.dart';
 
 /// Bloques/edificios que forman una facultad.
 ///
@@ -17,8 +18,8 @@ class FacultadPage extends StatelessWidget {
     final tema = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(lugar, maxLines: 1, overflow: TextOverflow.ellipsis),
+      appBar: EncabezadoPoli(
+        titulo: lugar,
         leading: IconButton(
           tooltip: 'Volver al mapa',
           icon: const Icon(Icons.arrow_back),

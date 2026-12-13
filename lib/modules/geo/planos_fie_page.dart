@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:geo_connect_espoch/widgets/encabezado_poli.dart';
 
 /// Plano de referencia de un piso de la FIE.
 class PlanoFie {
@@ -96,9 +97,7 @@ class PlanosFiePage extends StatelessWidget {
     final tema = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Planos de la FIE'),
-      ),
+      appBar: const EncabezadoPoli(titulo: 'Planos de la FIE'),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
