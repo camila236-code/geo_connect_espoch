@@ -214,4 +214,4 @@ Validación en un emulador Pixel con Android API 36 y el APK de depuración.
 | Alto contraste | Al activarlo, cabecera, barra y controles pasan a vino oscuro al instante. [Captura](evidencia/41_alto_contraste.png) |
 | Acerca de | Muestra logo, versión 1.0.0, aviso de proyecto académico no oficial y acceso a licencias. [Captura](evidencia/42_acerca_de.png) |
 
-`dart analyze` sin observaciones, 58 pruebas de Flutter aprobadas y APK generado. Pendiente: los textos propios de Material (por ejemplo «View licenses») siguen en inglés.
+`dart analyze` sin observaciones, 63 pruebas de Flutter aprobadas y APK generado. Pendiente: los textos propios de Material (por ejemplo «View licenses») siguen en inglés.
