@@ -11,6 +11,7 @@ import 'package:geo_connect_espoch/modules/geo/mapa_inicio.dart';
 import 'package:geo_connect_espoch/modules/geo/planos_fie_page.dart';
 import 'package:geo_connect_espoch/modules/servicios/portal_page.dart';
 import 'package:geo_connect_espoch/modules/settings/cuenta_page.dart';
+import 'package:geo_connect_espoch/modules/settings/settings_page.dart';
 import 'package:geo_connect_espoch/modules/talkboard/talkboard_page.dart';
 import 'package:geo_connect_espoch/modules/voice/voice_page.dart';
 import 'package:geo_connect_espoch/widgets/barra_principal.dart';
@@ -207,22 +208,55 @@ class _GeoConnectAppState extends State<GeoConnectApp> {
 
   @override
   Widget build(BuildContext context) {
+    final preferencias = widget.preferencias;
+    if (preferencias == null) return _app(altoContraste: false, tamanoTexto: 1);
+    return ValueListenableBuilder<Box<String>>(
+      valueListenable: preferencias.listenable(
+        keys: [SettingsPage.claveAltoContraste, SettingsPage.claveTamanoTexto],
+      ),
+      builder: (context, caja, _) => _app(
+        altoContraste: caja.get(SettingsPage.claveAltoContraste) == 'true',
+        tamanoTexto:
+            double.tryParse(caja.get(SettingsPage.claveTamanoTexto) ?? '') ??
+            1,
+      ),
+    );
+  }
+
+  Widget _app({required bool altoContraste, required double tamanoTexto}) {
     const rojo = Color(0xFFA62230);
     const rojoOscuro = Color(0xFF7D1726);
-    final colores = ColorScheme.fromSeed(seedColor: rojo).copyWith(
-      primary: rojo,
-      onPrimary: Colors.white,
-      primaryContainer: const Color(0xFFF6DFE2),
-      onPrimaryContainer: const Color(0xFF55121D),
-      tertiary: rojoOscuro,
-      onTertiary: Colors.white,
-      tertiaryContainer: const Color(0xFFF9E6E7),
-      onTertiaryContainer: rojoOscuro,
-      surface: Colors.white,
-    );
+    final colores = altoContraste
+        ? ColorScheme.fromSeed(seedColor: rojo, contrastLevel: 1).copyWith(
+            primary: rojoOscuro,
+            onPrimary: Colors.white,
+            tertiary: rojoOscuro,
+            onTertiary: Colors.white,
+            surface: Colors.white,
+          )
+        : ColorScheme.fromSeed(seedColor: rojo).copyWith(
+            primary: rojo,
+            onPrimary: Colors.white,
+            primaryContainer: const Color(0xFFF6DFE2),
+            onPrimaryContainer: const Color(0xFF55121D),
+            tertiary: rojoOscuro,
+            onTertiary: Colors.white,
+            tertiaryContainer: const Color(0xFFF9E6E7),
+            onTertiaryContainer: rojoOscuro,
+            surface: Colors.white,
+          );
     return MaterialApp.router(
       title: 'Geo Connect ESPOCH',
       debugShowCheckedModeBanner: false,
+      // Multiplica la escala del sistema para no perder la preferencia del teléfono.
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          textScaler: TextScaler.linear(
+            MediaQuery.textScalerOf(context).scale(1) * tamanoTexto,
+          ),
+        ),
+        child: child!,
+      ),
       theme: ThemeData(
         colorScheme: colores,
         useMaterial3: true,

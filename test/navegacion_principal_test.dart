@@ -278,4 +278,8 @@ class _PreferenciasConEscrituraPendiente extends Fake implements Box<String> {
 
   @override
   Future<void> put(dynamic key, String value) => escritura.future;
+
+  // La app escucha las claves de accesibilidad; esta caja nunca las cambia.
+  @override
+  Stream<BoxEvent> watch({dynamic key}) => const Stream.empty();
 }

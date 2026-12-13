@@ -7,14 +7,34 @@ class SettingsPage extends StatefulWidget {
 
   final Box<String>? preferencias;
 
+  static const claveAltoContraste = 'altoContraste';
+  static const claveTamanoTexto = 'tamanoTexto';
+
   @override
   State<SettingsPage> createState() => _SettingsPageState();
 }
 
 class _SettingsPageState extends State<SettingsPage> {
   bool _guardandoMapa = false;
-  bool _altoContraste = false;
-  double _tamanoTexto = 1.0;
+  late bool _altoContraste =
+      widget.preferencias?.get(SettingsPage.claveAltoContraste) == 'true';
+  late double _tamanoTexto =
+      (double.tryParse(
+                widget.preferencias?.get(SettingsPage.claveTamanoTexto) ?? '',
+              ) ??
+              1.0)
+          .clamp(0.8, 1.6);
+
+  Future<void> _guardar(String clave, String valor) async {
+    try {
+      await widget.preferencias?.put(clave, valor);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No se pudo guardar la preferencia.')),
+      );
+    }
+  }
 
   Future<void> _guardarMapa(MapaInicio? mapa) async {
     final preferencias = widget.preferencias;
@@ -78,7 +98,10 @@ class _SettingsPageState extends State<SettingsPage> {
           title: const Text('Alto contraste'),
           subtitle: const Text('Aumenta el contraste de la interfaz'),
           value: _altoContraste,
-          onChanged: (valor) => setState(() => _altoContraste = valor),
+          onChanged: (valor) {
+            setState(() => _altoContraste = valor);
+            _guardar(SettingsPage.claveAltoContraste, '$valor');
+          },
         ),
         const SizedBox(height: 16),
         Semantics(
@@ -95,7 +118,10 @@ class _SettingsPageState extends State<SettingsPage> {
                 max: 1.6,
                 divisions: 8,
                 value: _tamanoTexto,
-                onChanged: (valor) => setState(() => _tamanoTexto = valor),
+                onChanged: (valor) {
+                  setState(() => _tamanoTexto = valor);
+                  _guardar(SettingsPage.claveTamanoTexto, '$valor');
+                },
               ),
             ],
           ),
@@ -109,6 +135,22 @@ class _SettingsPageState extends State<SettingsPage> {
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           ),
+        ),
+        const SizedBox(height: 8),
+        AboutListTile(
+          icon: const Icon(Icons.info_outline),
+          applicationName: 'Geo Connect',
+          // shortcut: copia manual de la versión de pubspec.yaml; pasar a package_info_plus si cambia seguido.
+          applicationVersion: '1.0.0',
+          applicationIcon: Image.asset(
+            'assets/branding/icono.png',
+            width: 48,
+            height: 48,
+          ),
+          applicationLegalese:
+              'Proyecto académico de Redes Inalámbricas y Móviles '
+              '(Telemática); no es una aplicación oficial de la ESPOCH.',
+          child: const Text('Acerca de Geo Connect'),
         ),
       ],
     );
