@@ -4,28 +4,10 @@ const intro = document.querySelector('.intro');
 const phone = document.querySelector('.device');
 const features = document.querySelector('.features');
 const canvas = document.querySelector('canvas');
-const theme = document.querySelector('#tema');
-const menu = document.querySelector('#menu');
-const nav = document.querySelector('nav');
 const screenshot = document.querySelector('#captura');
 const options = document.querySelectorAll('.options button');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-function showMenu(open) {
-  menu.setAttribute('aria-expanded', open);
-  menu.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
-  nav.classList.toggle('open', open);
-}
-menu.onclick = () => showMenu(!nav.classList.contains('open'));
-document.addEventListener('click', event => {
-  if (!menu.contains(event.target)) showMenu(false);
-});
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && nav.classList.contains('open')) {
-    showMenu(false);
-    menu.focus();
-  }
-});
 
 // Las curvas comparten alturas con la línea anterior para dibujar el relieve.
 function drawTerrain() {
@@ -78,20 +60,7 @@ function drawTerrain() {
   }
 }
 
-function setTheme(light) {
-  root.classList.toggle('light', light);
-  theme.title = light ? 'Activar tema oscuro' : 'Activar tema claro';
-  theme.setAttribute('aria-label', theme.title);
-  drawTerrain();
-}
-let light = false;
-try { light = localStorage.getItem('geo-tema') === 'claro'; } catch {}
-setTheme(light);
-theme.onclick = () => {
-  light = !light;
-  setTheme(light);
-  try { localStorage.setItem('geo-tema', light ? 'claro' : 'oscuro'); } catch {}
-};
+document.addEventListener('tema', drawTerrain);
 
 let sticky, travel, initialTop, initialWidth, finalWidth;
 const clamp = value => Math.min(1, Math.max(0, value));

@@ -5,6 +5,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:geo_connect_espoch/modules/geo/modelos_3d.dart';
+import 'package:geo_connect_espoch/services/etiquetas_salas.dart';
 import 'package:geo_connect_espoch/widgets/vista_web_local.dart';
 import 'package:geo_connect_espoch/widgets/controles_mapa.dart';
 import 'package:geo_connect_espoch/widgets/encabezado_poli.dart';
@@ -55,6 +56,7 @@ class _Campus3dPageState extends State<Campus3dPage> {
   Map<String, dynamic>? _campusGeoJson;
   List<_EspacioBuscable> _indiceBusqueda = [];
   List<_EspacioBuscable> _resultados = [];
+  Map<String, EtiquetaSala> _etiquetas = {};
 
   /// `null` = vista exterior; `0/1/2` = PB/P1/P2 de la FIE.
   int? _pisoActivo;
@@ -82,12 +84,39 @@ class _Campus3dPageState extends State<Campus3dPage> {
 
     final campus = jsonDecode(campusRaw) as Map<String, dynamic>;
     final fie = jsonDecode(fieRaw) as Map<String, dynamic>;
+    if (!mounted) return;
+    _actualizarIndice(campus, fie);
+    final etiquetas = await const EtiquetasSalas().cargar();
+    if (!mounted || etiquetas.isEmpty) return;
+    _etiquetas = etiquetas;
+    _actualizarIndice(campus, fie);
+    if (_busquedaCtrl.text.isNotEmpty && _busquedaCtrl.selection.isValid) {
+      _filtrarBusqueda(_busquedaCtrl.text);
+    }
+  }
 
+  String? _nombreSala(Map<String, dynamic> datos) {
+    final sala = _etiquetas[datos['id']];
+    if (sala == null ||
+        sala.edificio != datos['building_id'] ||
+        sala.piso != datos['floor']) {
+      return null;
+    }
+    return sala.nombre;
+  }
+
+  void _actualizarIndice(
+    Map<String, dynamic> campus,
+    Map<String, dynamic> fie,
+  ) {
     final indice = <_EspacioBuscable>[];
+    final interiores = <String>{};
     for (final ft in (fie['features'] as List<dynamic>)) {
       final p = ft['properties'] as Map<String, dynamic>;
-      final nombre = p['name'] as String;
-      if (nombre.startsWith('Espacio ')) continue;
+      interiores.add(p['id'] as String);
+      final etiqueta = _nombreSala(p);
+      final nombre = etiqueta ?? p['name'] as String;
+      if (etiqueta == null && nombre.startsWith('Espacio ')) continue;
       indice.add(
         _EspacioBuscable(
           id: p['id'] as String,
@@ -122,7 +151,27 @@ class _Campus3dPageState extends State<Campus3dPage> {
       );
     }
 
-    if (!mounted) return;
+    // Para salas sin geometría interior, localizar solo el edificio.
+    final edificios = {
+      for (final item in indice)
+        if (item.piso == null) item.id: item,
+    };
+    for (final sala in _etiquetas.values) {
+      final edificio = edificios[sala.edificio];
+      if (interiores.contains(sala.id) || edificio == null) continue;
+      indice.add(
+        _EspacioBuscable(
+          id: sala.id,
+          edificioId: sala.edificio,
+          nombre: sala.nombre,
+          subtitulo:
+              '${edificio.nombre} · Planta ${sala.piso} · Ubicación del edificio',
+          categoria: 'sala',
+          lat: edificio.lat,
+          lon: edificio.lon,
+        ),
+      );
+    }
     setState(() {
       _campusGeoJson = campus;
       _indiceBusqueda = indice;
@@ -205,7 +254,8 @@ class _Campus3dPageState extends State<Campus3dPage> {
 
   Future<void> _alTocarMapa(String mensaje) async {
     final props = jsonDecode(mensaje) as Map<String, dynamic>;
-    final nombre = (props['name'] as String?) ?? 'Edificio ESPOCH';
+    final nombre =
+        _nombreSala(props) ?? (props['name'] as String?) ?? 'Edificio ESPOCH';
 
     if (props['id'] == 'bldg_120' && _pisoActivo == null) {
       await _seleccionarPiso(0);

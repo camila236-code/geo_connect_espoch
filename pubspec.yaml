@@ -47,6 +47,7 @@ dependencies:
   go_router: ^18.1.4
   hive: ^2.2.3
   hive_flutter: ^1.1.0
+  http: ^1.6.0
   path_provider: ^2.1.6
   url_launcher: ^6.3.3
   webview_flutter: ^4.14.1

@@ -42,7 +42,9 @@ header { height: 94px; position: relative; z-index: 4 }
 .brand { gap: 11px; font-size: 22px; font-weight: 620; letter-spacing: -.3px }
 .brand img { border-radius: 11px }
 nav { position: absolute; left: 50%; transform: translateX(-50%); gap: 36px; font-size: 15px; color: var(--muted) }
-nav a:first-child { color: var(--ink) }
+nav a[aria-current] { color: var(--ink) }
+.directory { display: inline-block; color: var(--red); margin-top: 16px; font-weight: 550 }
+.directory:hover { text-decoration: underline }
 nav a:hover, footer a:hover, .explore:hover, .release:hover, summary:hover, .tools > *:hover { color: var(--red) }
 .tools { gap: 18px }
 .tools button { width: 40px; height: 40px; border-radius: 50%; place-items: center }
@@ -127,7 +129,7 @@ details p, #descarga p { color: var(--muted); margin-top: 14px; font-size: 18px 
 #descarga .cta { margin-top: 28px }
 .release { display: block; width: fit-content; margin: 18px auto 0; text-decoration: underline; text-underline-offset: 4px }
 footer { color: var(--muted); padding: 28px 0; font-size: 14px; border-top: 1px solid var(--line) }
-@media (max-width: 940px) {
+@media (max-width: 1020px) {
   nav { gap: 18px; left: 53%; white-space: nowrap }
   .brand { font-size: 19px }
   .device { width: 43vw }
@@ -144,7 +146,7 @@ footer { color: var(--muted); padding: 28px 0; font-size: 14px; border-top: 1px 
   #preguntas { display: block; padding: 72px 0 }
   #preguntas h2 { margin-bottom: 35px }
 }
-@media (max-width: 780px) {
+@media (max-width: 900px) {
   header { height: 76px; width: 90% }
   .track { margin-top: -76px }
   .tools { gap: 8px }

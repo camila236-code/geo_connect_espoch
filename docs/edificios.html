@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edificios del campus · Geo Connect ESPOCH</title>
+  <link rel="icon" href="sitio/logo.svg">
+  <link rel="stylesheet" href="sitio/estilos.css">
+  <link rel="stylesheet" href="sitio/edificios.css">
+  <script defer src="sitio/navegacion.js"></script>
+  <script defer src="sitio/campus.js"></script>
+  <script defer src="sitio/aulas.js"></script>
+  <script defer src="sitio/catalogo.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html#inicio"><img src="sitio/logo.svg" width="39" height="39" alt="">Geo Connect</a>
+    <nav aria-label="Principal">
+      <a href="index.html#inicio">Inicio</a>
+      <a href="edificios.html" aria-current="page">Edificios</a>
+      <a href="index.html#funciones">Funciones</a>
+      <a href="index.html#preguntas">Preguntas frecuentes</a>
+    </nav>
+    <div class="tools">
+      <button id="tema" aria-label="Activar tema claro" title="Activar tema claro">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g><path class="moon" d="M21 13A9 9 0 0 1 11 3a8 8 0 0 0 10 10Z"/></svg>
+      </button>
+      <a class="source" href="https://github.com/camila236-code/geo_connect_espoch" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      <button id="menu" aria-label="Abrir menú" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 17h18"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <div class="heading">
+      <h1>Edificios del <span>campus</span></h1>
+      <div class="gallery">
+      <select id="modelos" aria-label="Modelos detallados"></select>
+      <button class="cta" id="abrir-aulas" aria-haspopup="dialog" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>
+        Ver en 3D
+      </button>
+      </div>
+    </div>
+    <div class="explorer">
+      <section class="search" aria-label="Buscar edificios">
+        <label>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input id="buscar" type="search" aria-label="Edificio, aula o código" placeholder="Buscar edificio, aula o código" autocomplete="off">
+        </label>
+        <div class="filters">
+          <button aria-pressed="true" data-filter="">Todos</button>
+          <button aria-pressed="false" data-filter="aula">Aulas</button>
+          <button aria-pressed="false" data-filter="lab">Laboratorios</button>
+          <button aria-pressed="false" data-filter="fie">FIE</button>
+        </div>
+      </section>
+      <section class="results" aria-label="Resultados">
+        <p id="cantidad" role="status">Cargando edificios…</p>
+        <div id="lista"></div>
+        <button id="restablecer" hidden>Mostrar todos los edificios</button>
+      </section>
+      <section class="panel" aria-label="Plano interactivo del campus">
+        <div class="map">
+          <svg id="plano" viewBox="0 0 1400 1550" aria-label="Edificios de la ESPOCH" role="img">
+            <g id="huellas"></g>
+            <g id="pin" pointer-events="none">
+              <circle r="10"/>
+              <path d="M0 -12 Q-40 -52 -40 -75 A40 40 0 1 1 40 -75 Q40 -52 0 -12"/>
+              <circle cy="-75" r="14" fill="white"/>
+            </g>
+          </svg>
+          <span class="north" aria-label="Norte">↑ N</span>
+          <div class="zoom">
+            <button id="mas" aria-label="Acercar">+</button>
+            <button id="menos" aria-label="Alejar">−</button>
+            <button id="todo" aria-label="Ver campus completo" title="Ver campus completo"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+          </div>
+        </div>
+        <div class="info" aria-live="polite">
+          <p id="codigo"></p>
+          <h2 id="nombre"></h2>
+          <p id="area"></p>
+          <ul id="salas"></ul>
+          <button id="ver-aula" hidden aria-haspopup="dialog"></button>
+        </div>
+      </section>
+    </div>
+    <p class="note">Plano de referencia de la ESPOCH en Riobamba. Las ubicaciones y superficies son aproximadas. Los registros sin nombre se identifican por su número en el plano. <span id="origen"></span></p>
+  </main>
+  <dialog id="visor" aria-labelledby="titulo-visor">
+    <div class="visor-head">
+      <div>
+        <p id="tipo-modelo"></p>
+        <h2 id="titulo-visor">Modular de aulas</h2>
+      </div>
+      <button id="cerrar" aria-label="Cerrar visor">×</button>
+    </div>
+    <div class="viewer">
+      <canvas aria-labelledby="titulo-visor"></canvas>
+      <p id="estado" role="status">Cargando el modelo 3D…</p>
+      <button id="centrar">Restablecer vista</button>
+    </div>
+    <div class="visor-controls">
+      <div id="plantas" role="group" aria-label="Planta"></div>
+      <label>Aula <select id="aula"></select></label>
+    </div>
+    <p class="hint">Arrastra para girar y usa la rueda o dos dedos para acercarte. <span id="aviso"></span></p>
+  </dialog>
+  <footer><span>Geo Connect ESPOCH · Telemática, Riobamba</span><a href="index.html">Volver al inicio ↑</a></footer>
+</body>
+</html>

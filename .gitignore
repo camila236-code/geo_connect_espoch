@@ -33,6 +33,11 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
+/api/datos/
+node_modules/
+.amplify/
+amplify_outputs.json
+/docs/sitio/amplify.json
 
 # Symbolication related
 app.*.symbols

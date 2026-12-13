@@ -1,0 +1,9 @@
+// Web de presentación en AWS Amplify Gen 3. Se publica ya construida:
+//   node tools/preparar-web.mjs && aws amplifygen3 deploy --prebuilt
+// Sin -e va al entorno preview. Producción (-e production) aún no.
+{
+  "name": "geo-connect-espoch",
+  "deploy": {
+    "output_directory": "build/web"
+  }
+}

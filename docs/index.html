@@ -8,13 +8,15 @@
   <link rel="icon" href="sitio/logo.svg">
   <link rel="preload" href="sitio/outfit.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="sitio/estilos.css">
+  <script defer src="sitio/navegacion.js"></script>
   <script defer src="sitio/presentacion.js"></script>
 </head>
 <body id="inicio">
   <header>
     <a class="brand" href="#inicio"><img src="sitio/logo.svg" width="39" height="39" alt="">Geo Connect</a>
     <nav aria-label="Principal">
-      <a href="#inicio">Inicio</a>
+      <a href="#inicio" aria-current="page">Inicio</a>
+      <a href="edificios.html">Edificios</a>
       <a href="#funciones">Funciones</a>
       <a href="#preguntas">Preguntas frecuentes</a>
     </nav>
@@ -61,6 +63,7 @@
               <span>Combina pictogramas para formar una frase y deja que el teléfono la lea en voz alta.</span>
             </button>
           </div>
+          <a class="directory" href="edificios.html">Consultar edificios →</a>
         </div>
       </div>
       <div id="funciones"></div>
