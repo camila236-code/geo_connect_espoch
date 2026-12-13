@@ -14,6 +14,7 @@ import 'package:geo_connect_espoch/modules/settings/cuenta_page.dart';
 import 'package:geo_connect_espoch/modules/talkboard/talkboard_page.dart';
 import 'package:geo_connect_espoch/modules/voice/voice_page.dart';
 import 'package:geo_connect_espoch/widgets/barra_principal.dart';
+import 'package:geo_connect_espoch/widgets/transicion_espoch.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -225,6 +226,9 @@ class _GeoConnectAppState extends State<GeoConnectApp> {
       theme: ThemeData(
         colorScheme: colores,
         useMaterial3: true,
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: {TargetPlatform.android: TransicionEspoch()},
+        ),
         appBarTheme: const AppBarThemeData(
           scrolledUnderElevation: 0,
           titleTextStyle: TextStyle(
