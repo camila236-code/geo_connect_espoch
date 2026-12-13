@@ -15,6 +15,7 @@ import 'package:geo_connect_espoch/modules/settings/settings_page.dart';
 import 'package:geo_connect_espoch/modules/talkboard/talkboard_page.dart';
 import 'package:geo_connect_espoch/modules/voice/voice_page.dart';
 import 'package:geo_connect_espoch/widgets/barra_principal.dart';
+import 'package:geo_connect_espoch/widgets/escala_texto.dart';
 import 'package:geo_connect_espoch/widgets/transicion_espoch.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -217,8 +218,7 @@ class _GeoConnectAppState extends State<GeoConnectApp> {
       builder: (context, caja, _) => _app(
         altoContraste: caja.get(SettingsPage.claveAltoContraste) == 'true',
         tamanoTexto:
-            double.tryParse(caja.get(SettingsPage.claveTamanoTexto) ?? '') ??
-            1,
+            double.tryParse(caja.get(SettingsPage.claveTamanoTexto) ?? '') ?? 1,
       ),
     );
   }
@@ -251,8 +251,9 @@ class _GeoConnectAppState extends State<GeoConnectApp> {
       // Multiplica la escala del sistema para no perder la preferencia del teléfono.
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(
-          textScaler: TextScaler.linear(
-            MediaQuery.textScalerOf(context).scale(1) * tamanoTexto,
+          textScaler: EscalaTexto(
+            MediaQuery.textScalerOf(context),
+            tamanoTexto,
           ),
         ),
         child: child!,

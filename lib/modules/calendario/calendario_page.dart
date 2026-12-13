@@ -46,22 +46,32 @@ class CalendarioPage extends StatelessWidget {
         container: true,
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Próximo', style: tema.textTheme.labelMedium),
-              Text(
-                fecha.titulo,
-                style: tema.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+          // Color de texto ligado al fondo para que se lea también en alto contraste.
+          child: DefaultTextStyle.merge(
+            style: TextStyle(color: tema.colorScheme.onPrimaryContainer),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Próximo',
+                  style: tema.textTheme.labelMedium?.copyWith(
+                    color: tema.colorScheme.onPrimaryContainer,
+                  ),
                 ),
-              ),
-              Text(_rango(fecha)),
-              Text(
-                cuentaRegresiva(fecha, dia),
-                style: TextStyle(color: tema.colorScheme.primary),
-              ),
-            ],
+                Text(
+                  fecha.titulo,
+                  style: tema.textTheme.titleMedium?.copyWith(
+                    color: tema.colorScheme.onPrimaryContainer,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(_rango(fecha)),
+                Text(
+                  cuentaRegresiva(fecha, dia),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
           ),
         ),
       ),

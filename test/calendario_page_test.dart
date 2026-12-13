@@ -103,4 +103,33 @@ void main() {
       Uri.parse('https://www.espoch.edu.ec/calendario-academico-2/'),
     );
   });
+
+  testWidgets('la tarjeta Próximo usa el color legible de su fondo', (
+    tester,
+  ) async {
+    final tema = ThemeData(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color(0xFFA62230),
+        contrastLevel: 1,
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: tema,
+        home: CalendarioPage(hoy: DateTime(2026, 12, 13)),
+      ),
+    );
+    final textos = find.descendant(
+      of: find.ancestor(of: find.text('Próximo'), matching: find.byType(Card)),
+      matching: find.byType(Text),
+    );
+    expect(textos, findsNWidgets(4));
+    for (final elemento in textos.evaluate()) {
+      final texto = elemento.widget as Text;
+      final color = DefaultTextStyle.of(elemento).style
+          .merge(texto.style)
+          .color;
+      expect(color, tema.colorScheme.onPrimaryContainer, reason: texto.data);
+    }
+  });
 }

@@ -7,9 +7,8 @@ const _vino = Color(0xFF7D1726);
 
 Widget _app(EncabezadoPoli encabezado) => MaterialApp(
   theme: ThemeData(
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: _rojo,
-    ).copyWith(primary: _rojo, tertiary: _vino),
+    colorScheme: ColorScheme.fromSeed(seedColor: _rojo)
+        .copyWith(primary: _rojo, tertiary: _vino),
   ),
   home: Scaffold(appBar: encabezado),
 );
@@ -41,10 +40,12 @@ void main() {
     (tester) async {
       await tester.pumpWidget(_app(const EncabezadoPoli(titulo: 'Cuenta')));
       final caja = tester.widget<DecoratedBox>(
-        find.descendant(
-          of: find.byType(EncabezadoPoli),
-          matching: find.byType(DecoratedBox),
-        ).first,
+        find
+            .descendant(
+              of: find.byType(EncabezadoPoli),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
       );
       final decoracion = caja.decoration as BoxDecoration;
       expect((decoracion.gradient! as LinearGradient).colors, [_rojo, _vino]);
@@ -55,9 +56,7 @@ void main() {
     },
   );
 
-  testWidgets('el degradado cubre todo el alto de la cabecera', (
-    tester,
-  ) async {
+  testWidgets('el degradado cubre todo el alto de la cabecera', (tester) async {
     await tester.pumpWidget(_app(const EncabezadoPoli(titulo: 'Cuenta')));
     final fondo = find
         .descendant(
@@ -65,10 +64,7 @@ void main() {
           matching: find.byType(DecoratedBox),
         )
         .first;
-    expect(
-      tester.getSize(fondo),
-      tester.getSize(find.byType(EncabezadoPoli)),
-    );
+    expect(tester.getSize(fondo), tester.getSize(find.byType(EncabezadoPoli)));
   });
 
   testWidgets('título largo con texto 1.6 no desborda', (tester) async {
@@ -82,18 +78,34 @@ void main() {
     await tester.pumpWidget(
       _app(
         EncabezadoPoli(
-          titulo:
-              'Bloque B1 de la Facultad de Informática y Electrónica · Planta baja',
+          titulo: 'Bloque B1 de la Facultad de Informática y Electrónica · Planta baja',
           leading: IconButton(
             onPressed: () {},
             icon: const Icon(Icons.arrow_back),
           ),
-          acciones: [
-            IconButton(onPressed: () {}, icon: const Icon(Icons.mic)),
-          ],
+          acciones: [IconButton(onPressed: () {}, icon: const Icon(Icons.mic))],
         ),
       ),
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('con texto del sistema 1.3 y de la app 1.6 el título cabe', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3 * 1.6;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(
+      _app(const EncabezadoPoli(titulo: 'Ingreso principal · Bloque 1')),
+    );
+    final cabecera = tester.getRect(find.byType(EncabezadoPoli));
+    for (final texto in [
+      'ESPOCH · Telemática',
+      'Ingreso principal · Bloque 1',
+    ]) {
+      final caja = tester.getRect(find.text(texto));
+      expect(caja.top, greaterThanOrEqualTo(cabecera.top), reason: texto);
+      expect(caja.bottom, lessThanOrEqualTo(cabecera.bottom), reason: texto);
+    }
   });
 }

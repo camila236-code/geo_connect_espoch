@@ -81,6 +81,8 @@ class _Campus25dPageState extends State<Campus25dPage> {
 
   MapLibreMapController? _controller;
   final TextEditingController _busquedaCtrl = TextEditingController();
+  late final FocusNode _busquedaFoco = FocusNode()
+    ..addListener(() => setState(() {}));
 
   Map<String, dynamic>? _campusGeoJson;
   Map<String, dynamic>? _fieAllGeoJson;
@@ -102,6 +104,7 @@ class _Campus25dPageState extends State<Campus25dPage> {
   @override
   void dispose() {
     _busquedaCtrl.dispose();
+    _busquedaFoco.dispose();
     super.dispose();
   }
 
@@ -539,6 +542,7 @@ class _Campus25dPageState extends State<Campus25dPage> {
                   ),
                   child: TextField(
                     controller: _busquedaCtrl,
+                    focusNode: _busquedaFoco,
                     onChanged: _filtrarBusqueda,
                     decoration: InputDecoration(
                       hintText: 'Buscar aula, lab, baño o edificio FIE...',
@@ -573,6 +577,8 @@ class _Campus25dPageState extends State<Campus25dPage> {
                       constraints: const BoxConstraints(maxHeight: 240),
                       child: ListView.separated(
                         shrinkWrap: true,
+                        // Sin esto hereda el alto de la cabecera como margen superior.
+                        padding: EdgeInsets.zero,
                         itemCount: _resultados.length,
                         separatorBuilder: (_, _) => const Divider(height: 1),
                         itemBuilder: (ctx, i) {
@@ -595,7 +601,9 @@ class _Campus25dPageState extends State<Campus25dPage> {
               ],
             ),
           ),
-          if (MediaQuery.viewInsetsOf(context).bottom == 0)
+          // El Scaffold de la barra inferior ya descuenta el teclado, así que se
+          // oculta el panel mientras se busca para no tapar el buscador.
+          if (!_busquedaFoco.hasFocus && _resultados.isEmpty)
             PositionedDirectional(
               start: 14,
               end: 14,

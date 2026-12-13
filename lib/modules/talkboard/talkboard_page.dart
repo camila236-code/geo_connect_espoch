@@ -28,20 +28,104 @@ class _TalkBoardPageState extends State<TalkBoardPage> {
 
   // Respaldo inicial si aún no carga o falla la lectura del JSON.
   static const _pictogramasRespaldo = <Pictograma>[
-    Pictograma(id: 'p01', etiqueta: 'Hola', categoria: 'saludos', asset: 'assets/pictograms/hola.png', color: Color(0xFF2196F3)),
-    Pictograma(id: 'p02', etiqueta: 'Gracias', categoria: 'saludos', asset: 'assets/pictograms/gracias.png', color: Color(0xFF4CAF50)),
-    Pictograma(id: 'p18', etiqueta: 'Agua', categoria: 'necesidades', asset: 'assets/pictograms/agua.png', color: Color(0xFF00BCD4)),
-    Pictograma(id: 'p19', etiqueta: 'Comida', categoria: 'necesidades', asset: 'assets/pictograms/comida.png', color: Color(0xFFFF9800)),
-    Pictograma(id: 'p20', etiqueta: 'Baño', categoria: 'necesidades', asset: 'assets/pictograms/bano.png', color: Color(0xFF9C27B0)),
-    Pictograma(id: 'p24', etiqueta: 'Ayuda', categoria: 'emergencia', asset: 'assets/pictograms/ayuda.png', color: Color(0xFFF44336)),
-    Pictograma(id: 'p28', etiqueta: 'Clase', categoria: 'campus', asset: 'assets/pictograms/clase.png', color: Color(0xFF3F51B5)),
-    Pictograma(id: 'p29', etiqueta: 'Biblioteca', categoria: 'campus', asset: 'assets/pictograms/biblioteca.png', color: Color(0xFF009688)),
-    Pictograma(id: 'p30', etiqueta: 'Laboratorio', categoria: 'campus', asset: 'assets/pictograms/laboratorio.png', color: Color(0xFF795548)),
-    Pictograma(id: 'p08', etiqueta: 'Sí', categoria: 'respuestas', asset: 'assets/pictograms/si.png', color: Color(0xFF8BC34A)),
-    Pictograma(id: 'p09', etiqueta: 'No', categoria: 'respuestas', asset: 'assets/pictograms/no.png', color: Color(0xFFE91E63)),
-    Pictograma(id: 'p22', etiqueta: 'Dolor', categoria: 'salud', asset: 'assets/pictograms/dolor.png', color: Color(0xFFFF5722)),
-    Pictograma(id: 'p46', etiqueta: 'Telemática', categoria: 'fie', asset: 'assets/pictograms/telematica.png', color: Color(0xFF00897B)),
-    Pictograma(id: 'p47', etiqueta: 'Lab. de Redes', categoria: 'fie', asset: 'assets/pictograms/lab_redes.png', color: Color(0xFF0277BD)),
+    Pictograma(
+      id: 'p01',
+      etiqueta: 'Hola',
+      categoria: 'saludos',
+      asset: 'assets/pictograms/hola.png',
+      color: Color(0xFF2196F3),
+    ),
+    Pictograma(
+      id: 'p02',
+      etiqueta: 'Gracias',
+      categoria: 'saludos',
+      asset: 'assets/pictograms/gracias.png',
+      color: Color(0xFF4CAF50),
+    ),
+    Pictograma(
+      id: 'p18',
+      etiqueta: 'Agua',
+      categoria: 'necesidades',
+      asset: 'assets/pictograms/agua.png',
+      color: Color(0xFF00BCD4),
+    ),
+    Pictograma(
+      id: 'p19',
+      etiqueta: 'Comida',
+      categoria: 'necesidades',
+      asset: 'assets/pictograms/comida.png',
+      color: Color(0xFFFF9800),
+    ),
+    Pictograma(
+      id: 'p20',
+      etiqueta: 'Baño',
+      categoria: 'necesidades',
+      asset: 'assets/pictograms/bano.png',
+      color: Color(0xFF9C27B0),
+    ),
+    Pictograma(
+      id: 'p24',
+      etiqueta: 'Ayuda',
+      categoria: 'emergencia',
+      asset: 'assets/pictograms/ayuda.png',
+      color: Color(0xFFF44336),
+    ),
+    Pictograma(
+      id: 'p28',
+      etiqueta: 'Clase',
+      categoria: 'campus',
+      asset: 'assets/pictograms/clase.png',
+      color: Color(0xFF3F51B5),
+    ),
+    Pictograma(
+      id: 'p29',
+      etiqueta: 'Biblioteca',
+      categoria: 'campus',
+      asset: 'assets/pictograms/biblioteca.png',
+      color: Color(0xFF009688),
+    ),
+    Pictograma(
+      id: 'p30',
+      etiqueta: 'Laboratorio',
+      categoria: 'campus',
+      asset: 'assets/pictograms/laboratorio.png',
+      color: Color(0xFF795548),
+    ),
+    Pictograma(
+      id: 'p08',
+      etiqueta: 'Sí',
+      categoria: 'respuestas',
+      asset: 'assets/pictograms/si.png',
+      color: Color(0xFF8BC34A),
+    ),
+    Pictograma(
+      id: 'p09',
+      etiqueta: 'No',
+      categoria: 'respuestas',
+      asset: 'assets/pictograms/no.png',
+      color: Color(0xFFE91E63),
+    ),
+    Pictograma(
+      id: 'p22',
+      etiqueta: 'Dolor',
+      categoria: 'salud',
+      asset: 'assets/pictograms/dolor.png',
+      color: Color(0xFFFF5722),
+    ),
+    Pictograma(
+      id: 'p46',
+      etiqueta: 'Telemática',
+      categoria: 'fie',
+      asset: 'assets/pictograms/telematica.png',
+      color: Color(0xFF00897B),
+    ),
+    Pictograma(
+      id: 'p47',
+      etiqueta: 'Lab. de Redes',
+      categoria: 'fie',
+      asset: 'assets/pictograms/lab_redes.png',
+      color: Color(0xFF0277BD),
+    ),
   ];
 
   static const Map<String, String> _nombresCategorias = {
@@ -278,7 +362,8 @@ class _TalkBoardPageState extends State<TalkBoardPage> {
   }
 
   Future<void> _reproducir() async {
-    final texto = _fraseRapidaActiva ??
+    final texto =
+        _fraseRapidaActiva ??
         (_frase.isEmpty ? '' : _frase.map((p) => p.etiqueta).join(' '));
     if (texto.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -305,14 +390,19 @@ class _TalkBoardPageState extends State<TalkBoardPage> {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    // Proporción real del texto (incluye la escala no lineal de Android 14+).
+    final escala = (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(
+      1.0,
+      3.0,
+    );
     final tieneContenido = _frase.isNotEmpty || _fraseRapidaActiva != null;
-    final textoFrase = _fraseRapidaActiva ??
+    final textoFrase =
+        _fraseRapidaActiva ??
         (_frase.isEmpty
             ? 'Toca los pictogramas para formar una frase'
             : _frase.map((p) => p.etiqueta).join(' '));
-    final mencionaLugarFie = _frase.any(
-          (p) => p.categoria == 'fie' || p.categoria == 'campus',
-        ) ||
+    final mencionaLugarFie =
+        _frase.any((p) => p.categoria == 'fie' || p.categoria == 'campus') ||
         (_fraseRapidaActiva?.contains('Telemática') ?? false) ||
         (_fraseRapidaActiva?.contains('Redes') ?? false);
     final filtrados = _pictogramasFiltrados;
@@ -333,7 +423,8 @@ class _TalkBoardPageState extends State<TalkBoardPage> {
           ),
         ],
       ),
-      body: Column(
+      // Todo desplaza junto: con texto grande la parte superior no cabe fija.
+      body: ListView(
         children: [
           Container(
             width: double.infinity,
@@ -371,10 +462,7 @@ class _TalkBoardPageState extends State<TalkBoardPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      textoFrase,
-                      style: tema.textTheme.titleLarge,
-                    ),
+                    Text(textoFrase, style: tema.textTheme.titleLarge),
                     if (_frase.isNotEmpty) ...[
                       const SizedBox(height: 10),
                       Wrap(
@@ -407,9 +495,7 @@ class _TalkBoardPageState extends State<TalkBoardPage> {
                   onPressed: _reproducir,
                   icon: const Icon(Icons.volume_up),
                   label: const Text('Reproducir'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, 48),
-                  ),
+                  style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
                 ),
                 OutlinedButton.icon(
                   onPressed: tieneContenido ? _detener : null,
@@ -449,7 +535,7 @@ class _TalkBoardPageState extends State<TalkBoardPage> {
           ),
           const SizedBox(height: 6),
           SizedBox(
-            height: 40,
+            height: 48 * escala,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -467,7 +553,7 @@ class _TalkBoardPageState extends State<TalkBoardPage> {
           ),
           const SizedBox(height: 4),
           SizedBox(
-            height: 48,
+            height: 48 * escala,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -487,70 +573,67 @@ class _TalkBoardPageState extends State<TalkBoardPage> {
             ),
           ),
           const SizedBox(height: 4),
-          Expanded(
-            child: GridView.builder(
-              padding: const EdgeInsets.all(16),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-              ),
-              itemCount: filtrados.length,
-              itemBuilder: (context, index) {
-                final pictograma = filtrados[index];
-                final colorTexto = ThemeData.estimateBrightnessForColor(
-                          pictograma.color,
-                        ) ==
-                        Brightness.light
-                    ? Colors.black87
-                    : Colors.white;
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(16),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: escala > 1.3 ? 2 : 3,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+            ),
+            itemCount: filtrados.length,
+            itemBuilder: (context, index) {
+              final pictograma = filtrados[index];
+              final colorTexto =
+                  ThemeData.estimateBrightnessForColor(pictograma.color) ==
+                      Brightness.light
+                  ? Colors.black87
+                  : Colors.white;
 
-                return Semantics(
-                  button: true,
-                  label: 'Agregar ${pictograma.etiqueta}',
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: pictograma.color,
-                      foregroundColor: colorTexto,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 8,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
+              return Semantics(
+                button: true,
+                label: 'Agregar ${pictograma.etiqueta}',
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: pictograma.color,
+                    foregroundColor: colorTexto,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 8,
                     ),
-                    onPressed: () => _agregar(pictograma),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Image.asset(
-                          pictograma.asset,
-                          width: 34,
-                          height: 34,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, _, _) => Icon(
-                            _iconoDe(pictograma),
-                            size: 32,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          pictograma.etiqueta,
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                );
-              },
-            ),
+                  onPressed: () => _agregar(pictograma),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Image.asset(
+                        pictograma.asset,
+                        width: 34,
+                        height: 34,
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, _, _) =>
+                            Icon(_iconoDe(pictograma), size: 32),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        pictograma.etiqueta,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
           ),
         ],
       ),
