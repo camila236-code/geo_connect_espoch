@@ -1,3 +1,5 @@
+import 'package:geo_connect_espoch/modules/geo/aulas_registradas.dart';
+
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -46,6 +48,8 @@ class Campus3dPage extends StatefulWidget {
 }
 
 class _Campus3dPageState extends State<Campus3dPage> {
+  late final _etiquetasRemotas = const EtiquetasSalas().cargar();
+  late final _aulas = cargarAulasRegistradas(_etiquetasRemotas);
   WebViewController? _web;
 
   /// Envía una orden a la página del mapa (`window.geo` en campus3d.html).
@@ -86,7 +90,7 @@ class _Campus3dPageState extends State<Campus3dPage> {
     final fie = jsonDecode(fieRaw) as Map<String, dynamic>;
     if (!mounted) return;
     _actualizarIndice(campus, fie);
-    final etiquetas = await const EtiquetasSalas().cargar();
+    final etiquetas = await _etiquetasRemotas;
     if (!mounted || etiquetas.isEmpty) return;
     _etiquetas = etiquetas;
     _actualizarIndice(campus, fie);
@@ -133,7 +137,7 @@ class _Campus3dPageState extends State<Campus3dPage> {
 
     for (final ft in (campus['features'] as List<dynamic>)) {
       final p = ft['properties'] as Map<String, dynamic>;
-      final nombre = p['name'] as String;
+      final nombre = modelosPorEdificio[p['id']]?.nombre ?? p['name'] as String;
       final geom = ft['geometry'] as Map<String, dynamic>;
       final centro = colocacionDeHuella(geom);
       if (centro == null) continue;
@@ -147,6 +151,22 @@ class _Campus3dPageState extends State<Campus3dPage> {
           lat: centro.lat,
           lon: centro.lon,
           edificioId: p['id'] as String,
+        ),
+      );
+    }
+
+    for (final entry in modelosPorEdificio.entries) {
+      final punto = entry.value.posicion;
+      if (punto == null) continue;
+      indice.add(
+        _EspacioBuscable(
+          id: entry.key,
+          edificioId: entry.key,
+          nombre: entry.value.nombre,
+          categoria: 'edificio',
+          subtitulo: 'Campus ESPOCH',
+          lat: punto.lat,
+          lon: punto.lon,
         ),
       );
     }
@@ -224,6 +244,7 @@ class _Campus3dPageState extends State<Campus3dPage> {
       lat: item.lat,
       lon: item.lon,
       edificioId: item.edificioId,
+      esEdificio: item.id == item.edificioId,
     );
   }
 
@@ -255,12 +276,10 @@ class _Campus3dPageState extends State<Campus3dPage> {
   Future<void> _alTocarMapa(String mensaje) async {
     final props = jsonDecode(mensaje) as Map<String, dynamic>;
     final nombre =
-        _nombreSala(props) ?? (props['name'] as String?) ?? 'Edificio ESPOCH';
-
-    if (props['id'] == 'bldg_120' && _pisoActivo == null) {
-      await _seleccionarPiso(0);
-      return;
-    }
+        _nombreSala(props) ??
+        modelosPorEdificio[props['id']]?.nombre ??
+        (props['name'] as String?) ??
+        'Edificio ESPOCH';
 
     final imr = props['imr_code'] as String?;
     final piso = props['floor_label'] as String?;
@@ -276,6 +295,7 @@ class _Campus3dPageState extends State<Campus3dPage> {
           (props['is_fie'] == true ? 'fie' : 'edificio'),
       lat: (props['lat'] as num).toDouble(),
       lon: (props['lon'] as num).toDouble(),
+      esEdificio: props['tipo'] == 'edificio',
       edificioId: (props['building_id'] ?? props['id']) as String?,
     );
   }
@@ -287,6 +307,7 @@ class _Campus3dPageState extends State<Campus3dPage> {
     required double lat,
     required double lon,
     String? edificioId,
+    bool esEdificio = false,
   }) {
     final tieneModelo = modelosPorEdificio.containsKey(edificioId);
     mostrarFichaMapa(
@@ -306,6 +327,8 @@ class _Campus3dPageState extends State<Campus3dPage> {
           'Coordenadas: ${lat.toStringAsFixed(6)}, ${lon.toStringAsFixed(6)}',
           style: Theme.of(context).textTheme.bodyMedium,
         ),
+        if (esEdificio && edificioId != null)
+          AulasRegistradas(edificio: edificioId, aulas: _aulas),
         if (tieneModelo) ...[
           const SizedBox(height: 16),
           OutlinedButton.icon(

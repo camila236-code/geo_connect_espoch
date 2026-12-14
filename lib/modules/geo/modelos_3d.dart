@@ -44,9 +44,8 @@ const modelosPorEdificio = <String, Modelo3d>{
   // y Robótica».
   'bldg_118': Modelo3d(
     'Lab_Electronica_Automatizacion.glb',
-    'Laboratorio de Electrónica y Automatización (B47)',
+    'Laboratorio de Robótica y Electrónica (B47)',
     rotacion: 138,
-    validado: false,
   ),
   // 62 %: misma forma (bloque escalonado con extremo redondo), pero el modelo
   // mide unas 1,25 veces la huella del GeoJSON por lado. Confirmado por el equipo.
@@ -55,21 +54,31 @@ const modelosPorEdificio = <String, Modelo3d>{
     'Edificio principal de la FIE (B20)',
     rotacion: 338,
   ),
-  // 80 %: misma área (497 m² frente a 495 m²) y forma de barra de 55 × 9 m.
-  // EJEMPLO - VALIDAR: el equipo indicó la zona; el GeoJSON lo llama
-  // «Galpón curvo» y el modelo tiene tres pisos.
-  'bldg_053': Modelo3d(
+  // Posición aproximada según la zona amarilla indicada por el equipo.
+  'abejita': Modelo3d(
     'Abejita.glb',
     'Abejita',
     rotacion: 228,
-    validado: false,
+    posicion: (lat: -1.65619, lon: -78.67851),
   ),
   // Sin huella en el GeoJSON: el equipo marcó el espacio libre al oeste del
   // edificio principal. Orientación corregida por el equipo sobre el mapa:
   // 48° (perpendicular a la calle Longitudinal 2, de 138° en OpenStreetMap).
+  'ciencias_basicas': Modelo3d(
+    'B44_Ciencias_Basicas.glb',
+    'Ciencias Básicas (B44)',
+    rotacion: 48,
+    posicion: (lat: -1.65575, lon: -78.67508),
+  ),
+  'cafeteria_fie': Modelo3d(
+    'Cafeteria_FIE.glb',
+    'Cafetería de la FIE',
+    rotacion: 48,
+    posicion: (lat: -1.65589, lon: -78.67625),
+  ),
   'diseno_grafico': Modelo3d(
     'Diseno_grafico.glb',
-    'Diseño Gráfico',
+    'Aulas de Diseño Gráfico',
     rotacion: 48,
     posicion: (lat: -1.656395, lon: -78.676409),
   ),

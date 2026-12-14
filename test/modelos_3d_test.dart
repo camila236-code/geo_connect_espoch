@@ -18,7 +18,13 @@ void main() {
         (f as Map)['properties']['id'] as String,
     };
     // Ubicados por el equipo sobre el mapa 3D.
-    expect(modelosPorEdificio['bldg_053']?.archivo, 'Abejita.glb');
+    expect(modelosPorEdificio['abejita']?.archivo, 'Abejita.glb');
+    expect(modelosPorEdificio.length, 8);
+    expect(modelosPorEdificio['cafeteria_fie']?.archivo, 'Cafeteria_FIE.glb');
+    expect(
+      modelosPorEdificio['ciencias_basicas']?.archivo,
+      'B44_Ciencias_Basicas.glb',
+    );
     // Diseño gráfico no tiene huella en el GeoJSON: lleva su propia posición.
     expect(modelosPorEdificio['diseno_grafico']?.posicion, isNotNull);
     expect(edificiosOcultosEnCampus3d, contains('bldg_119'));

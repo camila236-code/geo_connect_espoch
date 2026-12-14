@@ -1,3 +1,10 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:geo_connect_espoch/modules/geo/aulas_registradas.dart';
+import 'package:geo_connect_espoch/modules/geo/modelos_3d.dart';
+import 'package:geo_connect_espoch/services/etiquetas_salas.dart';
+
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -13,7 +20,7 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Mapa OSM del campus con marcadores, fichas de lugar y rutas peatonales.
+/// Mapa OSM del campus con marcadores, fichas de lugar.
 class GeoPage extends StatefulWidget {
   const GeoPage({super.key});
 
@@ -25,6 +32,35 @@ class _GeoPageState extends State<GeoPage> {
   final MapController _mapController = MapController();
   late final StreamSubscription<List<ConnectivityResult>> _conectividadSub;
 
+  late final _aulas = cargarAulasRegistradas(const EtiquetasSalas().cargar());
+  final _edificios = <Lugar, String>{};
+
+  Future<void> _cargarEdificios() async {
+    final datos = jsonDecode(
+      await rootBundle.loadString('assets/gis/campus_buildings.geojson'),
+    );
+    final huellas = {
+      for (final ft in datos['features'])
+        ft['properties']['id']: ft['geometry'],
+    };
+    if (!mounted) return;
+    setState(() {
+      for (final entry in modelosPorEdificio.entries) {
+        final punto =
+            entry.value.posicion ?? colocacionDeHuella(huellas[entry.key]);
+        if (punto == null) continue;
+        final lugar = Lugar(
+          nombre: entry.value.nombre,
+          categoria: 'Edificio',
+          ubicacion: LatLng(punto.lat, punto.lon),
+          descripcion: entry.key == 'bldg_120' ? lugarFie : '',
+          accesible: 'Sin verificar',
+        );
+        _edificios[lugar] = entry.key;
+      }
+    });
+  }
+
   LatLng _centro = centroCampus;
   LatLng? _miUbicacion;
   bool _enLinea = true;
@@ -34,6 +70,7 @@ class _GeoPageState extends State<GeoPage> {
   @override
   void initState() {
     super.initState();
+    _cargarEdificios();
     _conectividadSub = Connectivity().onConnectivityChanged.listen((
       resultados,
     ) {
@@ -102,7 +139,12 @@ class _GeoPageState extends State<GeoPage> {
   List<Marker> _construirMarcadores() {
     final colores = Theme.of(context).colorScheme;
     final marcadores = <Marker>[
-      for (final lugar in lugaresCampus)
+      for (final lugar in [
+        ...lugaresCampus.where(
+          (l) => l.nombre != lugarFie || _edificios.isEmpty,
+        ),
+        ..._edificios.keys,
+      ])
         Marker(
           point: lugar.ubicacion,
           width: 44,
@@ -150,7 +192,10 @@ class _GeoPageState extends State<GeoPage> {
   }
 
   void _mostrarLugar(Lugar lugar) {
-    final bloques = edificiosDeLugar(lugar.nombre);
+    final edificioId = _edificios[lugar];
+    final bloques = edificiosDeLugar(
+      edificioId == 'bldg_120' ? lugarFie : lugar.nombre,
+    );
     mostrarFichaMapa(
       context: context,
       titulo: lugar.nombre,
@@ -164,14 +209,16 @@ class _GeoPageState extends State<GeoPage> {
           '${lugar.ubicacion.longitude.toStringAsFixed(5)}',
         ),
         const SizedBox(height: 12),
-        Text(lugar.descripcion),
+        if (lugar.descripcion.isNotEmpty) Text(lugar.descripcion),
+        if (edificioId != null)
+          AulasRegistradas(edificio: edificioId, aulas: _aulas),
         const SizedBox(height: 20),
         if (bloques.isNotEmpty) ...[
           FilledButton.icon(
             onPressed: () {
               final destino = bloques.length == 1
                   ? '/bloque/${bloques.first.id}'
-                  : '/facultad/${Uri.encodeComponent(lugar.nombre)}';
+                  : '/facultad/${Uri.encodeComponent(edificioId == 'bldg_120' ? lugarFie : lugar.nombre)}';
               Navigator.of(contextoFicha).pop();
               // Abre la ruta después de programar el cierre de la ficha.
               WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -226,18 +273,6 @@ class _GeoPageState extends State<GeoPage> {
               TileLayer(
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                 userAgentPackageName: 'com.example.geo_connect_espoch',
-              ),
-              PolylineLayer(
-                polylines: [
-                  for (final ruta in rutasCampus)
-                    Polyline(
-                      points: ruta.puntos,
-                      color: colores.primary,
-                      strokeWidth: 5,
-                      borderStrokeWidth: 1,
-                      borderColor: Colors.white,
-                    ),
-                ],
               ),
               MarkerLayer(markers: _construirMarcadores()),
             ],

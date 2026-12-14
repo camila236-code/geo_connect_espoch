@@ -133,6 +133,7 @@ const capaModelos = {
           (m.lon - origenLngLat[0]) * metrosPorGradoLon, 0,
           -(m.lat - origenLngLat[1]) * metrosPorGradoLat,
         );
+        objeto.userData.edificioId = m.id;
         this.escena.add(objeto);
         // La extrusión se oculta solo cuando el modelo ya cargó.
         objetos[m.id] = objeto;
@@ -147,6 +148,9 @@ const capaModelos = {
       .multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2));
     this.camara.projectionMatrix = new THREE.Matrix4().fromArray(matriz).multiply(base);
     this.renderer.resetState();
+    // MapLibre redimensiona el canvas compartido cuando el teclado cambia el
+    // alto del mapa. Three.js debe dibujar en ese mismo rectángulo de píxeles.
+    this.renderer.setViewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     this.renderer.render(this.escena, this.camara);
   },
 };
@@ -158,6 +162,22 @@ mapa.on('load', () => {
 
 mapa.on('click', (e) => {
   const espacio = mapa.queryRenderedFeatures(e.point, { layers: ['espacios'] })[0];
+  if (!espacio && capaModelos.camara && Object.keys(objetos).length) {
+    const canvas = mapa.getCanvas();
+    const x = 2 * e.point.x / canvas.clientWidth - 1;
+    const y = 1 - 2 * e.point.y / canvas.clientHeight;
+    const inversa = capaModelos.camara.projectionMatrix.clone().invert();
+    const inicio = new THREE.Vector3(x, y, -1).applyMatrix4(inversa);
+    const fin = new THREE.Vector3(x, y, 1).applyMatrix4(inversa);
+    const rayo = new THREE.Raycaster(inicio, fin.sub(inicio).normalize());
+    for (const impacto of rayo.intersectObjects(Object.values(objetos), true)) {
+      let nodo = impacto.object;
+      while (nodo && nodo.visible && !nodo.userData.edificioId) nodo = nodo.parent;
+      if (!nodo?.visible || !nodo.userData.edificioId) continue;
+      avisar({id: nodo.userData.edificioId, tipo: 'edificio', lat: e.lngLat.lat, lon: e.lngLat.lng});
+      return;
+    }
+  }
   const f = espacio ?? mapa.queryRenderedFeatures(e.point, { layers: ['huellas'] })[0];
   if (!f) return;
   avisar({ ...f.properties, tipo: espacio ? 'espacio' : 'edificio', lat: e.lngLat.lat, lon: e.lngLat.lng });
