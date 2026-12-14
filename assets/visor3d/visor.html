@@ -11,13 +11,21 @@
   #pisos button { min-width: 56px; min-height: 48px; padding: 0 16px; border-radius: 24px; border: 1px solid #c9a7ad; background: #fff; color: #351d22; font-size: 15px; font-weight: 600; }
   #pisos button[aria-pressed="true"] { background: #a62230; border-color: #a62230; color: #fff; }
   #estado { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; color: #351d22; font-size: 16px; }
+
+  #pisos {z-index:3}
+  #zona {position:fixed;z-index:2;top:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:85%;padding:10px 15px;background:#fff;border-radius:15px;color:#351d22;text-align:center;font-weight:600;box-shadow:0 3px 12px #0002;pointer-events:none}
+  .marca {position:fixed;top:0;left:0;border:2px solid white;border-radius:50%;width:31px;height:31px;padding:0;background:white;color:#292a35;font:700 14px system-ui;box-shadow:0 3px 8px #0005}
+  .marca[aria-pressed=true] {background:#ce1438;color:white}
 </style>
 <script type="importmap">{ "imports": { "three": "./three.module.min.js" } }</script>
 </head>
 <body>
+<output hidden id="zona" aria-live="polite"></output>
 <div id="estado" role="status">Cargando modelo…</div>
 <div id="pisos" role="group" aria-label="Pisos del edificio"></div>
 <script type="module">
+import { iniciarZonas } from './zonas.js';
+let proyectar;
 import * as THREE from 'three';
 import { GLTFLoader } from './loaders/GLTFLoader.js';
 import { OrbitControls } from './controls/OrbitControls.js';
@@ -101,6 +109,8 @@ if (!archivo || !/^[\w-]+\.glb$/.test(archivo)) {
       });
     });
     encuadrar(modelo);
+    proyectar = iniciarZonas({escena, camara, controles, canvas:renderer.domElement,
+      pisos, botones:[...panelPisos.children]});
   }, undefined, () => {
     estado.textContent = 'No se pudo cargar el modelo 3D.';
   });
@@ -115,6 +125,7 @@ addEventListener('resize', () => {
 renderer.setAnimationLoop(() => {
   controles.update();
   renderer.render(escena, camara);
+  proyectar?.();
 });
 </script>
 </body>

@@ -2,7 +2,7 @@
 
 Desde la raíz del proyecto, con Node.js 24 o posterior, ejecuta `node api/servidor.mjs`. Abre [Edificios](http://127.0.0.1:4173/edificios.html). La variable `PORT` permite elegir otro puerto.
 
-En el primer inicio el servidor crea `api/datos/campus.sqlite` con las tablas `edificios`, `modelos` y `aulas`. Las relaciones usan el identificador del plano. La API es de lectura y consulta SQLite en cada petición. Los cambios guardados en la base se reflejan al recargar la página. El servidor escucha en la interfaz local.
+En el primer inicio el servidor crea `api/datos/campus.sqlite` con las tablas `edificios`, `modelos` y `zonas`. Las relaciones usan el identificador del plano. La API es de lectura y consulta SQLite en cada petición. Los cambios guardados en la base se reflejan al recargar la página. El servidor escucha en la interfaz local.
 
 | Ruta GET | Contenido |
 | --- | --- |

@@ -170,8 +170,10 @@ GoRouter _crearRouter(Box<String>? preferencias, AlertaPrueba alerta) =>
         ),
         GoRoute(
           path: '/modelo3d/:edificioId',
-          builder: (context, state) =>
-              Modelo3dPage(edificioId: state.pathParameters['edificioId']!),
+          builder: (context, state) => Modelo3dPage(
+            edificioId: state.pathParameters['edificioId']!,
+            zona: state.uri.queryParameters['zona'],
+          ),
         ),
         GoRoute(
           path: '/help',

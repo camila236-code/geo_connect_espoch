@@ -2,6 +2,8 @@ import 'package:geo_connect_espoch/modules/geo/aulas_registradas.dart';
 
 import 'dart:convert';
 
+import 'zonas_fie.dart';
+
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
@@ -89,10 +91,14 @@ class _Campus3dPageState extends State<Campus3dPage> {
     final campus = jsonDecode(campusRaw) as Map<String, dynamic>;
     final fie = jsonDecode(fieRaw) as Map<String, dynamic>;
     if (!mounted) return;
+    final locales = await catalogoFie({});
+    if (!mounted) return;
+    _etiquetas = {for (final s in locales) s.id: s};
     _actualizarIndice(campus, fie);
-    final etiquetas = await _etiquetasRemotas;
-    if (!mounted || etiquetas.isEmpty) return;
-    _etiquetas = etiquetas;
+    if (_busquedaCtrl.text.isNotEmpty) _filtrarBusqueda(_busquedaCtrl.text);
+    final etiquetas = await _aulas;
+    if (!mounted) return;
+    _etiquetas = {for (final s in etiquetas) s.id: s};
     _actualizarIndice(campus, fie);
     if (_busquedaCtrl.text.isNotEmpty && _busquedaCtrl.selection.isValid) {
       _filtrarBusqueda(_busquedaCtrl.text);
@@ -245,6 +251,7 @@ class _Campus3dPageState extends State<Campus3dPage> {
       lat: item.lat,
       lon: item.lon,
       edificioId: item.edificioId,
+      zona: item.id,
       esEdificio: item.id == item.edificioId,
     );
   }
@@ -296,6 +303,7 @@ class _Campus3dPageState extends State<Campus3dPage> {
           (props['is_fie'] == true ? 'fie' : 'edificio'),
       lat: (props['lat'] as num).toDouble(),
       lon: (props['lon'] as num).toDouble(),
+      zona: props['id'] as String?,
       esEdificio: props['tipo'] == 'edificio',
       edificioId: (props['building_id'] ?? props['id']) as String?,
     );
@@ -308,6 +316,7 @@ class _Campus3dPageState extends State<Campus3dPage> {
     required double lat,
     required double lon,
     String? edificioId,
+    String? zona,
     bool esEdificio = false,
   }) {
     final tieneModelo = modelosPorEdificio.containsKey(edificioId);
@@ -328,14 +337,25 @@ class _Campus3dPageState extends State<Campus3dPage> {
           'Coordenadas: ${lat.toStringAsFixed(6)}, ${lon.toStringAsFixed(6)}',
           style: Theme.of(context).textTheme.bodyMedium,
         ),
-        if (esEdificio && edificioId != null)
-          AulasRegistradas(edificio: edificioId, aulas: _aulas),
+        if (tieneModelo && edificioId != null)
+          AulasRegistradas(
+            edificio: edificioId,
+            aulas: _aulas,
+            seleccion: esEdificio ? null : zona,
+          ),
         if (tieneModelo) ...[
           const SizedBox(height: 16),
           OutlinedButton.icon(
             onPressed: () {
               Navigator.of(contextoFicha).pop();
-              context.push('/modelo3d/$edificioId');
+              context.push(
+                Uri(
+                  path: '/modelo3d/$edificioId',
+                  queryParameters: !esEdificio && zona != null
+                      ? {'zona': zona}
+                      : null,
+                ).toString(),
+              );
             },
             icon: const Icon(Icons.view_in_ar_rounded),
             label: const Text('Ver modelo 3D'),

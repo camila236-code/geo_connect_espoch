@@ -1,6 +1,6 @@
 // Empaquetar desde la raíz para que funcione también al abrir docs/edificios.html localmente.
 // esbuild tools/visor-aulas.mjs --bundle --minify --alias:three=./assets/visor3d/three.module.min.js --outfile=docs/sitio/modular.js
-import { Box3, DirectionalLight, HemisphereLight, Mesh,
+import { Raycaster, Box3, DirectionalLight, HemisphereLight, Mesh,
   MeshBasicMaterial, PerspectiveCamera, Scene, Shape,
   ExtrudeGeometry, MeshStandardMaterial, ShapeGeometry, Vector3, WebGLRenderer, DoubleSide } from 'three';
 import { GLTFLoader } from '../assets/visor3d/loaders/GLTFLoader.js';
@@ -56,18 +56,19 @@ window.crearVisor = async function (container, rooms, onSelect, building, bytes)
       transparent: true, side: DoubleSide, depthWrite: false
     }));
     patch.rotation.x = -Math.PI / 2;
-    patch.position.y = floors[room.floor] + .32;
+    const acceso = room.buildingId === 'cafeteria_fie' && room.number !== 1;
+    patch.position.y = (acceso ? .8 : room.altura) + .045;
+    patch.material.colorWrite = !acceso;
     scene.add(patch);
     const tag = document.createElement('button');
     tag.className = 'room';
     tag.onclick = () => onSelect(room);
     container.append(tag);
-    return {room, tag, patch, anchor: new Vector3(room.x, patch.position.y + 1.2, room.z)};
+    return {room, tag, patch, anchor: new Vector3(room.x, patch.position.y, room.z)};
   });
   function updateLabels() {
     for (const {tag, room} of marks) {
-      tag.textContent = room.label || room.number;
-      tag.classList.toggle('named', Boolean(room.label));
+      tag.textContent = room.number;
       tag.title = room.label || 'Aula ' + room.number;
       tag.setAttribute('aria-label', tag.title);
     }
@@ -76,9 +77,15 @@ window.crearVisor = async function (container, rooms, onSelect, building, bytes)
   function render() {
     if (!container.clientWidth) return;
     renderer.render(scene, camera);
-    for (const {tag, patch, anchor} of marks) {
+    const placed = [];
+    for (const {tag, patch, anchor} of [...marks].sort((a,b)=>Number(b.room === active)-Number(a.room === active))) {
       const point = anchor.clone().project(camera);
-      tag.hidden = !patch.visible || Math.abs(point.x) > 1 || Math.abs(point.y) > 1 || point.z > 1;
+      tag.hidden = !patch.visible || Math.abs(point.x) > 1 || Math.abs(point.y) > 1 || Math.abs(point.z) > 1;
+      const x = point.x * container.clientWidth / 2, y = point.y * container.clientHeight / 2;
+      if (!tag.hidden) {
+        tag.hidden = placed.some(([a,b]) => Math.hypot(x-a,y-b) < 34);
+        if (!tag.hidden) placed.push([x,y]);
+      }
       tag.style.left = (1 + point.x) * 50 + '%';
       tag.style.top = (1 - point.y) * 50 + '%';
     }
@@ -107,7 +114,7 @@ window.crearVisor = async function (container, rooms, onSelect, building, bytes)
         }
       }
     }
-    if (rooms.length && active.floor >= 0) distance = Math.max(58, 70 / camera.aspect);
+
     camera.far = distance * 5;
     camera.updateProjectionMatrix();
     controls.minDistance = size * .25;
@@ -125,12 +132,22 @@ window.crearVisor = async function (container, rooms, onSelect, building, bytes)
       const selected = mark.room === active;
       mark.tag.setAttribute('aria-pressed', selected);
       mark.patch.visible = mark.room.floor === active.floor;
-      mark.patch.material.color.set(selected ? 0xed1539 : 0x598abd);
-      mark.patch.material.opacity = selected ? .82 : .35;
+      mark.patch.material.color.set(selected ? 0xed3555 : 0xb5c7d4);
+      mark.patch.material.opacity = selected ? .98 : .94;
     }
     if (changeFloor) reset();
     else render();
   }
+  let start;
+  canvas.onpointerdown = e => { start = [e.clientX,e.clientY]; };
+  canvas.onclick = e => {
+    if (!start || Math.hypot(e.clientX-start[0], e.clientY-start[1])>6) return;
+    const rect = canvas.getBoundingClientRect();
+    const ray = new Raycaster();
+    ray.setFromCamera({x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height},camera);
+    const hit = ray.intersectObjects(marks.filter(m=>m.patch.visible).map(m=>m.patch))[0];
+    if (hit) onSelect(marks.find(m=>m.patch===hit.object).room);
+  };
   controls.addEventListener('change', render);
   const observer = new ResizeObserver(reset);
   observer.observe(container);

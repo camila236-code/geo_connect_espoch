@@ -17,12 +17,22 @@ const models = [
   ['Modular_de_aulas', 'Modular de aulas', 'bldg_120', true],
   ['FIE_Edificio_Principal', 'Edificio principal de la FIE', 'bldg_139', true],
   ['Lab_Diseno_Grafico', 'Laboratorio de Diseño Gráfico', 'bldg_121', true],
-  ['Lab_Electronica_Automatizacion', 'Laboratorio de Electrónica y Automatización', 'bldg_118', false],
-  ['Abejita', 'Abejita', 'bldg_053', false],
-  ['Diseno_grafico', 'Diseño Gráfico', null, true],
-  ['B44_Ciencias_Basicas', 'Ciencias Básicas (B44)', null, false],
-  ['Cafeteria_FIE', 'Cafetería de la FIE', null, false]
+  ['Lab_Electronica_Automatizacion', 'Laboratorio de Robótica y Electrónica', 'bldg_118', true],
+  ['Abejita', 'Abejita', 'abejita', true],
+  ['Diseno_grafico', 'Aulas de Diseño Gráfico', 'diseno_grafico', true],
+  ['B44_Ciencias_Basicas', 'Ciencias Básicas (B44)', 'ciencias_basicas', true],
+  ['Cafeteria_FIE', 'Cafetería de la FIE', 'cafeteria_fie', true]
 ].map(([file, name, buildingId, confirmed]) => ({file, name, buildingId, confirmed}));
+
+// Los edificios sin huella GIS usan la misma posición que la app.
+// Un símbolo en el plano evita atribuirles superficies inventadas.
+for (const {name,buildingId:id} of models) {
+  if (features.some(f => f.properties.id === id)) continue;
+  const [x,y] = {abejita:[801,920], ciencias_basicas:[1224,891],
+    diseno_grafico:[1059,955], cafeteria_fie:[1072,895]}[id];
+  const points = [[x-9,y],[x,y-9],[x+9,y],[x,y+9]];
+  records.push(JSON.stringify({id,name,code:'FIE',area:0,height:0,points}));
+}
 
 // Carga por demanda incluso desde file://, donde fetch no puede abrir un GLB.
 mkdirSync(new URL('modelos/', target), {recursive: true});
@@ -35,28 +45,13 @@ writeFileSync(target, '// Generado por tools/exportar-campus.mjs\nconst campus =
   records.join(',\n') + '\n];\nconst modelos = ' + JSON.stringify(models, null, 2) +
   ';\nif (typeof module !== "undefined") module.exports = {campus, modelos};\n');
 
-// El GIS ajusta cada planta por separado a la huella exterior. Estos límites
-// interiores del GLB (x, z, metros) permiten resaltar los recintos sin que
-// el color atraviese los muros. La numeración requiere validación en sitio.
-const westNorth = [-12.4, -1.2, -4.3, 4.8];
-const westSouth = [-12.4, 5.9, -4.3, 12.3];
-const east = [5.9, -1.2, 11.4, 5.7];
-const bounds = {
-  1: [-1.3, -12.3, 4.6, -4.1],
-  2: [5.9, -12.3, 12.3, -4.1],
-  3: east, 4: westNorth, 5: westSouth,
-  8: east, 9: westSouth, 10: westNorth,
-  13: east, 14: westSouth, 15: westNorth
-};
-const interiors = new URL('../assets/gis/fie_aulas_all.geojson', import.meta.url);
-const rooms = JSON.parse(readFileSync(interiors, 'utf8')).features
-  .filter(({properties: p}) => p.building_id === 'bldg_120' && p.category === 'aula')
-  .map(({properties: p}) => {
-    const number = Number(p.name.match(/AULA (\d+)/i)[1]);
-    const [left, top, right, bottom] = bounds[number];
-    const points = [[left, top], [left, bottom], [right, bottom], [right, top]];
-    return {id: p.id, buildingId: p.building_id, number, floor: p.floor, x: (left + right) / 2, z: (top + bottom) / 2, points};
-  }).sort((a, b) => a.number - b.number);
+const planos = JSON.parse(readFileSync(new URL('../assets/gis/zonas_fie.json', import.meta.url), 'utf8'));
+const rooms = models.flatMap(({buildingId}) => planos[buildingId].flatMap(
+  ({piso:floor, planta, altura, zonas}) => zonas.map(
+    ({id, numero:number, nombre:label, centro:[x,z], contorno:points}) =>
+      ({id,buildingId,number,floor,planta,altura,x,z,points,label})
+  )
+));
 writeFileSync(new URL('aulas.js', target), '// Generado por tools/exportar-campus.mjs\nconst aulas = [\n' +
   rooms.map(room => JSON.stringify(room)).join(',\n') +
   '\n];\nif (typeof module !== "undefined") module.exports = aulas;\n');

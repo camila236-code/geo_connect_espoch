@@ -16,7 +16,8 @@ let canvas = container.querySelector('canvas');
 const floorNames = ['Planta baja', 'Primer piso', 'Segundo piso', 'Tercer piso'];
 const models = catalogo.modelos;
 const rooms = catalogo.aulas;
-let labelsByRoom = [];
+let labelsByRoom = [...rooms];
+const optionName = r => [r.planta, r.number, r.label].join(" · ");
 const roomName = room => room.label || 'Aula ' + room.number;
 let viewer;
 let loading;
@@ -48,6 +49,9 @@ async function modelBytes(model) {
 
 function chooseRoom(room) {
   roomPicker.value = room.id ?? '';
+  const title = document.querySelector('#zona-activa');
+  title.hidden = !room.id;
+  title.textContent = room.id ? optionName(room) : '';
   for (const button of floorPanel.children) {
     button.setAttribute('aria-pressed', Number(button.dataset.floor) === room.floor);
   }
@@ -57,13 +61,13 @@ function chooseRoom(room) {
 function setupFloors(available, initialRoom) {
   floorPanel.replaceChildren();
   roomPicker.replaceChildren(new Option('Seleccionar', ''));
-  for (const room of available) roomPicker.add(new Option(roomName(room), room.id));
+  for (const room of available) roomPicker.add(new Option(optionName(room), room.id));
   roomPicker.firstChild.disabled = true;
   roomPicker.parentElement.hidden = !available.length;
   roomPicker.onchange = () => chooseRoom(available.find(room => room.id === roomPicker.value));
   for (let floor = -1; floor < viewer.levels; floor++) {
     const button = document.createElement('button');
-    button.textContent = floor === -1 ? 'Completo' : floorNames[floor];
+    button.textContent = floor === -1 ? 'Completo' : (available.find(r => r.floor === floor)?.planta || floorNames[floor]);
     button.dataset.floor = floor;
     button.onclick = () => chooseRoom(available.find(room => room.floor === floor) || {floor});
     floorPanel.append(button);
@@ -81,7 +85,7 @@ async function openBuilding(model, building, initialRoom) {
   let notice = '';
   if (!model) notice = 'Forma y altura estimadas a partir del plano del campus.';
   else if (!model.confirmed) notice = 'La ubicación de este modelo está pendiente de confirmación.';
-  else if (available.length) notice = 'La numeración de las aulas está pendiente de verificación en el edificio.';
+  else if (available.length) notice = 'Los límites de las zonas son aproximados.';
   document.querySelector('#aviso').textContent = notice;
   controls.hidden = true;
   canvas.hidden = true;
@@ -131,7 +135,7 @@ function releaseViewer() {
 dialog.onclose = () => {
   if (!dialog.open) releaseViewer();
 };
-const priority = ['bldg_139', 'bldg_120', 'bldg_121', 'bldg_118', 'bldg_119'];
+const priority = models.map(m => m.buildingId);
 const labels = {
   bldg_139: 'Edificio principal de la FIE',
   bldg_120: 'Modular de aulas de la FIE',
@@ -160,9 +164,10 @@ function prepare(record) {
   name = record.name === record.name.toUpperCase() && labels[id]
     ? labels[id]
     : hasName ? name.charAt(0).toUpperCase() + name.slice(1) : 'Edificio ' + Number(number);
-  const description = [code, 'N.º ' + number].filter(Boolean).join(' · ');
-  const faculty = labels[id] ? 'FIE Facultad de Informática y Electrónica' : '';
   const model = models.find(item => item.buildingId === id);
+  if (model) name = model.name;
+  const description = !record.area ? 'FIE · Ubicación aproximada' : [code, 'N.º ' + number].filter(Boolean).join(' · ');
+  const faculty = model || labels[id] ? 'FIE Facultad de Informática y Electrónica' : '';
   const keywords = normalize([model?.name, name, code, id, number, record.name, faculty].join(' '));
   const polygon = document.createElementNS(plan.namespaceURI, 'polygon');
   polygon.setAttribute('points', points.join(' '));
@@ -210,7 +215,7 @@ function draw() {
   plan.setAttribute('viewBox', [center.x - width / 2, center.y - height / 2, width, height].join(' '));
   marker.style.display = selected ? '' : 'none';
   if (selected) {
-    caption.textContent = selected.code?.replace('IMR ', '') || 'N.º ' + selected.id.slice(-3);
+    caption.textContent = !selected.area ? 'FIE' : selected.code?.replace('IMR ', '') || 'N.º ' + selected.id.slice(-3);
     caption.setAttribute('y', -145);
     caption.setAttribute('x', 0);
     marker.setAttribute('transform', 'translate(' + selected.x + ' ' + selected.y + ') scale(' + 1 / zoom + ')');
@@ -233,17 +238,24 @@ function select(building) {
   document.querySelector('#codigo').textContent = building?.description || '';
   document.querySelector('#nombre').textContent = building?.name || 'Sin coincidencias';
   document.querySelector('#area').textContent = building
-    ? 'Superficie en el plano · ' + areaFormat.format(building.area) + ' m²'
+    ? !building.area ? 'Ubicación de referencia en el campus' : 'Superficie en el plano · ' + areaFormat.format(building.area) + ' m²'
     : 'Prueba con otro nombre o código, o cambia el filtro.';
   roomLink.hidden = !building;
+  const query = normalize(search.value).trim();
+  searchedRoom = query && rooms.find(r => r.buildingId === building?.id && normalize(r.label).includes(query));
   const matched = searchedRoom && searchedRoom.buildingId === building?.id;
   roomLink.textContent = matched
-    ? 'Ver ' + roomName(searchedRoom) + ' en 3D · ' + floorNames[searchedRoom.floor]
+    ? 'Ver ' + roomName(searchedRoom) + ' en 3D · ' + searchedRoom.planta
     : building?.model ? 'Ver modelo 3D por pisos' : 'Ver volumen en 3D';
   const salas = labelsByRoom.filter(item => item.buildingId === building?.id);
   document.querySelector('#salas').replaceChildren(...salas.map(item => {
     const row = document.createElement('li');
-    row.textContent = item.label + ' · ' + (floorNames[item.floor] || 'Planta ' + item.floor);
+    if (item.points && building.model) {
+      const link = document.createElement('button');
+      link.textContent = optionName(item);
+      link.onclick = () => openBuilding(building.model, building, item);
+      row.append(link);
+    } else row.textContent = item.label + ' · ' + (floorNames[item.floor] || 'Planta ' + item.floor);
     return row;
   }));
   draw();
@@ -251,16 +263,11 @@ function select(building) {
 
 function updateResults() {
   const query = normalize(search.value).trim();
-  const roomQuery = query.match(/^aula\s*(\d+)$/);
-  searchedRoom = query && rooms.find(room => normalize(roomName(room)) === query
-    || (!room.label && roomQuery && room.number === Number(roomQuery[1])));
   const terms = query.split(/\s+/);
   const matches = buildings.filter(building => {
-    const named = labelsByRoom.some(room => room.buildingId === building.id &&
-      (roomQuery ? normalize(room.label) === query : terms.every(term => normalize(room.label).includes(term))));
-    const match = building.keywords.includes(filter) && (named || (roomQuery
-      ? Boolean(searchedRoom) && building.id === searchedRoom.buildingId
-      : terms.every(term => building.keywords.includes(term))));
+    const names = labelsByRoom.filter(r => r.buildingId === building.id).map(r => normalize(r.label));
+    const keyword = word => building.keywords.includes(word) || names.some(n => n.includes(word));
+    const match = keyword(filter) && terms.every(keyword);
     building.polygon.classList.toggle('dim', !match);
     return match;
   });
@@ -324,20 +331,24 @@ updateResults();
 etiquetas.then(items => {
   if (!items.length) return;
   const byId = new Map(rooms.map(room => [room.id, room]));
-  labelsByRoom = items.filter(item => {
+  const extras = items.filter(item => {
     const room = byId.get(item.id);
     if (!room) return true;
     if (item.buildingId !== room.buildingId || item.floor !== room.floor) return false;
     room.label = item.label;
-    return true;
+    return false;
   });
+  labelsByRoom = [...rooms,...extras];
   const previous = selected;
   updateResults();
   if (previous?.button.isConnected) select(previous);
   if (viewer) {
     for (const option of roomPicker.options) {
       const room = byId.get(option.value);
-      if (room) option.textContent = roomName(room);
+      if (room) {
+        option.textContent = optionName(room);
+        if (option.selected) document.querySelector('#zona-activa').textContent = optionName(room);
+      }
     }
     viewer.updateLabels();
   }

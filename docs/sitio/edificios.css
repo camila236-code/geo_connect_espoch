@@ -25,7 +25,11 @@ body:has(dialog[open]) { overflow: hidden }
 .viewer canvas:active { cursor: grabbing }
 .room { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; width: 32px; height: 32px; background: white; color: #20202b; font-weight: 600; box-shadow: 0 2px 8px #0005 }
 .room[aria-pressed=true] { background: #c61632; color: white; outline: 2px solid white; z-index: 1 }
-.room.named { width: auto; max-width: min(22%, 132px); padding: 0 9px; border-radius: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px }
+#zona-activa { position:absolute; top:12px; left:50%; transform:translateX(-50%); width:max-content; max-width:94%; background:#fff; color:#351d22; font-weight:600; text-align:center; padding:8px 14px; border-radius:15px; box-shadow:0 3px 12px #0002; pointer-events:none; z-index:2 }
+#salas button { padding:6px 0; text-align:left; font-size:15px }
+#salas button:hover { color:var(--red); text-decoration:underline }
+.room[hidden] { display:none }
+#centrar { z-index:2 }
 #estado { position: absolute; top: 45%; width: 100%; text-align: center; padding: 0 18px }
 #centrar { position: absolute; bottom: 12px; right: 12px; font-size: 14px; background: var(--bg); padding: 8px 13px; border-radius: 8px }
 #plantas { display: flex; gap: 4px }

@@ -148,7 +148,11 @@ const campus = [
 {"id":"bldg_146","name":"Edificio 146","code":null,"area":36,"height":7,"points":[[1205,814],[1210,816],[1209,821],[1203,819],[1205,814]]},
 {"id":"bldg_147","name":"IMR B36/E02","code":null,"area":110.8,"height":7,"points":[[1162,815],[1158,814],[1157,817],[1154,816],[1157,803],[1164,805],[1163,808],[1165,808],[1164,813],[1162,812],[1162,815]]},
 {"id":"bldg_148","name":"AULAS SALUD PUBLICA / IMR B37/E02","code":null,"area":548.3,"height":7,"points":[[1127,805],[1127,805],[1124,808],[1124,808],[1123,809],[1123,810],[1119,815],[1118,814],[1117,815],[1117,815],[1114,818],[1111,815],[1111,815],[1110,814],[1109,815],[1104,811],[1105,810],[1104,809],[1103,810],[1098,804],[1098,804],[1097,804],[1102,799],[1102,799],[1105,795],[1105,795],[1106,794],[1111,798],[1113,795],[1116,798],[1120,793],[1121,794],[1121,794],[1125,797],[1125,797],[1130,802],[1129,803],[1129,803],[1127,805]]},
-{"id":"bldg_149","name":"Edificio 149","code":null,"area":28.1,"height":7,"points":[[1179,799],[1179,802],[1172,800],[1173,797],[1179,799]]}
+{"id":"bldg_149","name":"Edificio 149","code":null,"area":28.1,"height":7,"points":[[1179,799],[1179,802],[1172,800],[1173,797],[1179,799]]},
+{"id":"abejita","name":"Abejita","code":"FIE","area":0,"height":0,"points":[[792,920],[801,911],[810,920],[801,929]]},
+{"id":"diseno_grafico","name":"Aulas de Diseño Gráfico","code":"FIE","area":0,"height":0,"points":[[1050,955],[1059,946],[1068,955],[1059,964]]},
+{"id":"ciencias_basicas","name":"Ciencias Básicas (B44)","code":"FIE","area":0,"height":0,"points":[[1215,891],[1224,882],[1233,891],[1224,900]]},
+{"id":"cafeteria_fie","name":"Cafetería de la FIE","code":"FIE","area":0,"height":0,"points":[[1063,895],[1072,886],[1081,895],[1072,904]]}
 ];
 const modelos = [
   {
@@ -171,33 +175,33 @@ const modelos = [
   },
   {
     "file": "Lab_Electronica_Automatizacion",
-    "name": "Laboratorio de Electrónica y Automatización",
+    "name": "Laboratorio de Robótica y Electrónica",
     "buildingId": "bldg_118",
-    "confirmed": false
+    "confirmed": true
   },
   {
     "file": "Abejita",
     "name": "Abejita",
-    "buildingId": "bldg_053",
-    "confirmed": false
+    "buildingId": "abejita",
+    "confirmed": true
   },
   {
     "file": "Diseno_grafico",
-    "name": "Diseño Gráfico",
-    "buildingId": null,
+    "name": "Aulas de Diseño Gráfico",
+    "buildingId": "diseno_grafico",
     "confirmed": true
   },
   {
     "file": "B44_Ciencias_Basicas",
     "name": "Ciencias Básicas (B44)",
-    "buildingId": null,
-    "confirmed": false
+    "buildingId": "ciencias_basicas",
+    "confirmed": true
   },
   {
     "file": "Cafeteria_FIE",
     "name": "Cafetería de la FIE",
-    "buildingId": null,
-    "confirmed": false
+    "buildingId": "cafeteria_fie",
+    "confirmed": true
   }
 ];
 if (typeof module !== "undefined") module.exports = {campus, modelos};

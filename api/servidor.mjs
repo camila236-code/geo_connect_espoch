@@ -21,32 +21,28 @@ try {
       file TEXT PRIMARY KEY, name TEXT NOT NULL, buildingId TEXT UNIQUE REFERENCES edificios(id),
       confirmed INTEGER NOT NULL CHECK(confirmed IN (0,1))
     );
-    CREATE TABLE IF NOT EXISTS aulas (
-      buildingId TEXT REFERENCES edificios(id) NOT NULL, number INTEGER NOT NULL,
-      floor INTEGER NOT NULL, x REAL NOT NULL, z REAL NOT NULL,
-      points TEXT NOT NULL CHECK(json_valid(points)), PRIMARY KEY(buildingId, number)
+    CREATE TABLE IF NOT EXISTS zonas (
+      id TEXT PRIMARY KEY, buildingId TEXT REFERENCES edificios(id) NOT NULL,
+      number INTEGER NOT NULL, floor INTEGER NOT NULL, x REAL NOT NULL, z REAL NOT NULL,
+      points TEXT NOT NULL CHECK(json_valid(points)), label TEXT NOT NULL,
+      planta TEXT NOT NULL, altura REAL NOT NULL, UNIQUE(buildingId, floor, number)
     );
   `);
-  if (db.prepare('PRAGMA user_version').get().user_version === 0) {
-    const edificio = db.prepare('INSERT INTO edificios VALUES (?, ?, ?, ?, ?, ?)');
+  if (db.prepare('PRAGMA user_version').get().user_version < 3) {
+    const edificio = db.prepare('INSERT OR IGNORE INTO edificios VALUES (?, ?, ?, ?, ?, ?)');
     for (const item of catalogo.campus) {
       edificio.run(item.id, item.name, item.code, item.area, item.height, JSON.stringify(item.points));
     }
-    const modelo = db.prepare('INSERT INTO modelos VALUES (?, ?, ?, ?)');
+    const modelo = db.prepare(`INSERT INTO modelos VALUES (?, ?, ?, ?)
+      ON CONFLICT(file) DO UPDATE SET name=excluded.name,buildingId=excluded.buildingId,confirmed=excluded.confirmed`);
     for (const item of catalogo.modelos) {
       modelo.run(item.file, item.name, item.buildingId, Number(item.confirmed));
     }
-    const aula = db.prepare('INSERT INTO aulas VALUES (?, ?, ?, ?, ?, ?)');
-    for (const item of aulas) {
-      aula.run('bldg_120', item.number, item.floor, item.x, item.z, JSON.stringify(item.points));
+    const zona = db.prepare('INSERT INTO zonas VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    for (const a of aulas) {
+      zona.run(a.id,a.buildingId,a.number,a.floor,a.x,a.z,JSON.stringify(a.points),a.label,a.planta,a.altura);
     }
-    db.exec('PRAGMA user_version = 1');
-  }
-  if (db.prepare('PRAGMA user_version').get().user_version === 1) {
-    db.exec('ALTER TABLE aulas ADD COLUMN id TEXT');
-    const vincular = db.prepare('UPDATE aulas SET id = ? WHERE buildingId = ? AND number = ? AND floor = ?');
-    for (const sala of aulas) vincular.run(sala.id, sala.buildingId, sala.number, sala.floor);
-    db.exec('CREATE UNIQUE INDEX aulas_id ON aulas(id); PRAGMA user_version = 2');
+    db.exec('PRAGMA user_version = 3');
   }
   db.exec('COMMIT');
 } catch (error) {
@@ -59,10 +55,10 @@ const conPuntos = row => ({...row, points: JSON.parse(row.points)});
 const conModelo = row => ({...row, confirmed: Boolean(row.confirmed)});
 const edificios = db.prepare('SELECT * FROM edificios ORDER BY id');
 const modelos = db.prepare('SELECT * FROM modelos ORDER BY rowid');
-const espacios = db.prepare('SELECT * FROM aulas ORDER BY buildingId, number');
+const espacios = db.prepare('SELECT * FROM zonas ORDER BY buildingId, floor, number');
 const edificioPorId = db.prepare('SELECT * FROM edificios WHERE id = ?');
 const modeloPorId = db.prepare('SELECT * FROM modelos WHERE buildingId = ?');
-const aulasPorId = db.prepare('SELECT * FROM aulas WHERE buildingId = ? ORDER BY number');
+const aulasPorId = db.prepare('SELECT * FROM zonas WHERE buildingId = ? ORDER BY floor, number');
 
 function consultar(path) {
   switch (path) {

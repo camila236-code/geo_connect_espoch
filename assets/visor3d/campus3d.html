@@ -103,7 +103,8 @@ function actualizarFiltros() {
   const fuera = [...ocultos, ...Object.keys(objetos)];
   mapa.setFilter('edificios', ['!', ['in', ['get', 'id'], ['literal', fuera]]]);
   mapa.setFilter('huellas', ['!', ['in', ['get', 'id'], ['literal', ocultos]]]);
-  mapa.setFilter('espacios', ['==', ['get', 'floor'], pisoActivo ?? -1]);
+  mapa.setFilter('espacios', ['all', ['==', ['get', 'floor'], pisoActivo ?? -1],
+    ['!=', ['slice', ['get', 'name'], 0, 8], 'Espacio ']]);
   Object.values(objetos).forEach(mostrarPiso);
   mapa.triggerRepaint();
 }

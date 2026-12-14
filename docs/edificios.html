@@ -96,14 +96,15 @@
     </div>
     <div class="viewer">
       <canvas aria-labelledby="titulo-visor"></canvas>
+      <output id="zona-activa" aria-live="polite" hidden></output>
       <p id="estado" role="status">Cargando el modelo 3D…</p>
       <button id="centrar">Restablecer vista</button>
     </div>
     <div class="visor-controls">
       <div id="plantas" role="group" aria-label="Planta"></div>
-      <label>Aula <select id="aula"></select></label>
+      <label>Zona <select id="aula"></select></label>
     </div>
-    <p class="hint">Arrastra para girar y usa la rueda o dos dedos para acercarte. <span id="aviso"></span></p>
+    <p class="hint">Toca un número o un recinto para ver su nombre. Arrastra para girar y usa la rueda o dos dedos para acercarte. <span id="aviso"></span></p>
   </dialog>
   <footer><span>Geo Connect ESPOCH · Telemática, Riobamba</span><a href="index.html">Volver al inicio ↑</a></footer>
 </body>
