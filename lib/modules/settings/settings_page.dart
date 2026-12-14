@@ -9,6 +9,7 @@ class SettingsPage extends StatefulWidget {
 
   static const claveAltoContraste = 'altoContraste';
   static const claveTamanoTexto = 'tamanoTexto';
+  static const claveModoOscuro = 'modoOscuro';
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -85,6 +86,19 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         if (widget.preferencias == null)
           const Text('No se pudo abrir el almacenamiento de preferencias.'),
+        const Divider(height: 32),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Modo oscuro'),
+          trailing: Switch(
+            value:
+                widget.preferencias?.get(SettingsPage.claveModoOscuro) ==
+                'true',
+            onChanged: widget.preferencias == null
+                ? null
+                : (valor) => _guardar(SettingsPage.claveModoOscuro, '$valor'),
+          ),
+        ),
         const Divider(height: 32),
         Semantics(
           header: true,

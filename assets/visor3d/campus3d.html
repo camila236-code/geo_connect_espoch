@@ -26,8 +26,6 @@ const modelos = JSON.parse(parametros.get('modelos') || '[]');
 const ocultos = JSON.parse(parametros.get('ocultos') || '[]');
 // Nodos de piso de cada modelo, de abajo arriba (ver assets/modelos3d/LEEME.md).
 const ORDEN_PISOS = ['Planta_baja', 'Primera_planta', 'Segunda_planta', 'Tercera_planta'];
-// Alto de cada piso en los modelos, para dibujar los espacios de la FIE a su altura.
-const ALTO_PISO = 3.7;
 const avisar = (datos) => window.Geo?.postMessage(JSON.stringify(datos));
 
 const mapa = new maplibregl.Map({
@@ -48,7 +46,6 @@ const mapa = new maplibregl.Map({
         attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
       },
       campus: { type: 'geojson', data: '../gis/campus_buildings.geojson' },
-      fie: { type: 'geojson', data: '../gis/fie_aulas_all.geojson' },
     },
     layers: [
       { id: 'fondo', type: 'background', paint: { 'background-color': '#EEF2F6' } },
@@ -62,19 +59,6 @@ const mapa = new maplibregl.Map({
           'fill-extrusion-height': ['get', 'height_m'],
           'fill-extrusion-base': ['get', 'base_height_m'],
           'fill-extrusion-opacity': 0.88,
-        },
-      },
-      {
-        id: 'espacios', type: 'fill-extrusion', source: 'fie',
-        filter: ['==', ['get', 'floor'], -1],
-        paint: {
-          'fill-extrusion-color': ['match', ['get', 'category'],
-            'aula', '#3949AB', 'laboratorio', '#00897B', 'bano', '#F59E0B', 'oficina', '#10B981',
-            'gradas', '#8E24AA', 'circulacion', '#64748B', '#FB8C00'],
-          // Losa fina de color sobre el piso del modelo, a la altura de su planta.
-          'fill-extrusion-base': ['+', ['*', ['get', 'floor'], ALTO_PISO], 0.3],
-          'fill-extrusion-height': ['+', ['*', ['get', 'floor'], ALTO_PISO], 0.6],
-          'fill-extrusion-opacity': 0.94,
         },
       },
     ],
@@ -103,8 +87,6 @@ function actualizarFiltros() {
   const fuera = [...ocultos, ...Object.keys(objetos)];
   mapa.setFilter('edificios', ['!', ['in', ['get', 'id'], ['literal', fuera]]]);
   mapa.setFilter('huellas', ['!', ['in', ['get', 'id'], ['literal', ocultos]]]);
-  mapa.setFilter('espacios', ['all', ['==', ['get', 'floor'], pisoActivo ?? -1],
-    ['!=', ['slice', ['get', 'name'], 0, 8], 'Espacio ']]);
   Object.values(objetos).forEach(mostrarPiso);
   mapa.triggerRepaint();
 }
@@ -167,8 +149,7 @@ mapa.on('load', () => {
 });
 
 mapa.on('click', (e) => {
-  const espacio = mapa.queryRenderedFeatures(e.point, { layers: ['espacios'] })[0];
-  if (!espacio && capaModelos.camara && Object.keys(objetos).length) {
+  if (capaModelos.camara && Object.keys(objetos).length) {
     const canvas = mapa.getCanvas();
     const x = 2 * e.point.x / canvas.clientWidth - 1;
     const y = 1 - 2 * e.point.y / canvas.clientHeight;
@@ -180,13 +161,13 @@ mapa.on('click', (e) => {
       let nodo = impacto.object;
       while (nodo && nodo.visible && !nodo.userData.edificioId) nodo = nodo.parent;
       if (!nodo?.visible || !nodo.userData.edificioId) continue;
-      avisar({id: nodo.userData.edificioId, tipo: 'edificio', lat: e.lngLat.lat, lon: e.lngLat.lng});
+      avisar({id: nodo.userData.edificioId, lat: e.lngLat.lat, lon: e.lngLat.lng});
       return;
     }
   }
-  const f = espacio ?? mapa.queryRenderedFeatures(e.point, { layers: ['huellas'] })[0];
+  const f = mapa.queryRenderedFeatures(e.point, { layers: ['huellas'] })[0];
   if (!f) return;
-  avisar({ ...f.properties, tipo: espacio ? 'espacio' : 'edificio', lat: e.lngLat.lat, lon: e.lngLat.lng });
+  avisar({ ...f.properties, lat: e.lngLat.lat, lon: e.lngLat.lng });
 });
 
 // Órdenes que envía Flutter con runJavaScript.

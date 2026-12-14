@@ -284,28 +284,21 @@ class _Campus3dPageState extends State<Campus3dPage> {
   Future<void> _alTocarMapa(String mensaje) async {
     final props = jsonDecode(mensaje) as Map<String, dynamic>;
     final nombre =
-        _nombreSala(props) ??
         modelosPorEdificio[props['id']]?.nombre ??
         (props['name'] as String?) ??
         'Edificio ESPOCH';
 
     final imr = props['imr_code'] as String?;
-    final piso = props['floor_label'] as String?;
-    final subtitulo = piso != null
-        ? 'FIE · Piso $piso${imr != null ? ' ($imr)' : ''}'
-        : (imr != null ? 'Campus ESPOCH · $imr' : 'Campus ESPOCH');
+    final subtitulo = imr != null ? 'Campus ESPOCH · $imr' : 'Campus ESPOCH';
 
     _mostrarFicha(
       titulo: nombre,
       subtitulo: subtitulo,
-      categoria:
-          (props['category'] as String?) ??
-          (props['is_fie'] == true ? 'fie' : 'edificio'),
+      categoria: props['is_fie'] == true ? 'fie' : 'edificio',
       lat: (props['lat'] as num).toDouble(),
       lon: (props['lon'] as num).toDouble(),
-      zona: props['id'] as String?,
-      esEdificio: props['tipo'] == 'edificio',
-      edificioId: (props['building_id'] ?? props['id']) as String?,
+      esEdificio: true,
+      edificioId: props['id'] as String?,
     );
   }
 
@@ -551,7 +544,7 @@ class _Campus3dPageState extends State<Campus3dPage> {
                               child: Text(
                                 _pisoActivo == null
                                     ? 'Toca un edificio o elige un piso'
-                                    : 'Piso ${_pisoActivo == 0 ? 'PB' : 'P$_pisoActivo'} · Toca un aula',
+                                    : 'Piso ${_pisoActivo == 0 ? 'PB' : 'P$_pisoActivo'} · Toca un edificio',
                                 style: tema.textTheme.bodySmall,
                               ),
                             ),

@@ -58,12 +58,12 @@ const modelosPorEdificio = <String, Modelo3d>{
     rotacion: 338,
     posicion: (lat: -1.65615, lon: -78.67589),
   ),
-  // Posición aproximada según la zona amarilla indicada por el equipo.
+  // Centro y eje largo de la huella «FIE - Sistemas» en el mapa base.
   'abejita': Modelo3d(
     'Abejita.glb',
     'Abejita',
-    rotacion: 228,
-    posicion: (lat: -1.65620, lon: -78.67899),
+    rotacion: 319,
+    posicion: (lat: -1.6560274, lon: -78.6790836),
   ),
   // Centros de las zonas roja, azul y rosa sobre el plano de OpenStreetMap.
   'ciencias_basicas': Modelo3d(

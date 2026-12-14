@@ -28,7 +28,7 @@ const models = [
 // Un símbolo en el plano evita atribuirles superficies inventadas.
 for (const {name,buildingId:id} of models) {
   if (features.some(f => f.properties.id === id)) continue;
-  const [x,y] = {abejita:[801,920], ciencias_basicas:[1224,891],
+  const [x,y] = {abejita:[792,903], ciencias_basicas:[1224,891],
     diseno_grafico:[1059,955], cafeteria_fie:[1072,895]}[id];
   const points = [[x-9,y],[x,y-9],[x+9,y],[x,y+9]];
   records.push(JSON.stringify({id,name,code:'FIE',area:0,height:0,points}));

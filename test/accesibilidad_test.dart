@@ -27,7 +27,10 @@ void main() {
     ))!;
   }
 
-  Future<void> conEscritura(WidgetTester tester, Future<void> Function() accion) async {
+  Future<void> conEscritura(
+    WidgetTester tester,
+    Future<void> Function() accion,
+  ) async {
     await tester.runAsync(() async {
       await accion();
       await caja.flush();
@@ -43,7 +46,9 @@ void main() {
   });
 
   tearDown(() async {
-    if (Hive.isBoxOpen('preferencias')) await Hive.box<String>('preferencias').close();
+    if (Hive.isBoxOpen('preferencias')) {
+      await Hive.box<String>('preferencias').close();
+    }
     directorio.deleteSync(recursive: true);
   });
 
@@ -76,6 +81,24 @@ void main() {
     expect(MediaQuery.textScalerOf(contexto(tester)).scale(10), 16);
   });
 
+  testWidgets('modo oscuro se aplica y queda guardado', (tester) async {
+    abrirEnConfiguracion(tester);
+    await abrirCaja(tester);
+    await tester.pumpWidget(GeoConnectApp(preferencias: caja));
+    await tester.pumpAndSettle();
+
+    final modo = find.widgetWithText(ListTile, 'Modo oscuro');
+    await tester.ensureVisible(modo);
+    await conEscritura(
+      tester,
+      () =>
+          tester.tap(find.descendant(of: modo, matching: find.byType(Switch))),
+    );
+
+    expect(caja.get('modoOscuro'), 'true');
+    expect(Theme.of(tester.element(modo)).brightness, Brightness.dark);
+  });
+
   testWidgets('restaura las preferencias al reabrir', (tester) async {
     abrirEnConfiguracion(tester);
     await abrirCaja(tester);
@@ -104,6 +127,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Alto contraste'));
+    await tester.ensureVisible(find.byType(Slider));
+    await tester.pumpAndSettle();
     await tester.drag(find.byType(Slider), const Offset(2000, 0));
     await tester.pumpAndSettle();
 
@@ -120,6 +145,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(find.text('Acerca de Geo Connect'), 200);
+    await tester.ensureVisible(find.text('Acerca de Geo Connect'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Acerca de Geo Connect'));
     await tester.pumpAndSettle();
 

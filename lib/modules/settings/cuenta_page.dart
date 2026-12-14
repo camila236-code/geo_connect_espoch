@@ -1,5 +1,6 @@
 import 'package:geo_connect_espoch/modules/alerts/alerta_prueba.dart';
 import 'package:geo_connect_espoch/modules/settings/ajustes_alerta.dart';
+import 'package:geo_connect_espoch/modules/settings/carnet_page.dart';
 import 'package:geo_connect_espoch/modules/settings/perfil_prueba.dart';
 import 'package:geo_connect_espoch/modules/settings/settings_page.dart';
 import 'package:geo_connect_espoch/widgets/encabezado_poli.dart';
@@ -28,6 +29,7 @@ class CuentaPage extends StatelessWidget {
         alerta: alerta,
       ),
       SeccionCuenta.configuracion => SettingsPage(preferencias: preferencias),
+      SeccionCuenta.carnet => const CarnetPage(),
       null => ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -177,10 +179,15 @@ class _ContenidoTarjetaCuenta extends StatelessWidget {
 
 enum SeccionCuenta {
   perfil('Perfil', 'Correo institucional de prueba', Icons.badge_outlined),
+  carnet(
+    'Carné ESPOCH',
+    'Portal ESPOCH Pass y copia sin conexión',
+    Icons.credit_card,
+  ),
   alerta('Alerta', 'Gesto y mensaje de emergencia', Icons.emergency_outlined),
   configuracion(
     'Configuración',
-    'Mapa de inicio y accesibilidad',
+    'Apariencia, mapa de inicio y accesibilidad',
     Icons.tune_rounded,
   );
 

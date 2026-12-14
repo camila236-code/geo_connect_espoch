@@ -222,20 +222,35 @@ class _GeoConnectAppState extends State<GeoConnectApp> {
     if (preferencias == null) return _app(altoContraste: false, tamanoTexto: 1);
     return ValueListenableBuilder<Box<String>>(
       valueListenable: preferencias.listenable(
-        keys: [SettingsPage.claveAltoContraste, SettingsPage.claveTamanoTexto],
+        keys: [
+          SettingsPage.claveAltoContraste,
+          SettingsPage.claveTamanoTexto,
+          SettingsPage.claveModoOscuro,
+        ],
       ),
       builder: (context, caja, _) => _app(
         altoContraste: caja.get(SettingsPage.claveAltoContraste) == 'true',
+        modoOscuro: caja.get(SettingsPage.claveModoOscuro) == 'true',
         tamanoTexto:
             double.tryParse(caja.get(SettingsPage.claveTamanoTexto) ?? '') ?? 1,
       ),
     );
   }
 
-  Widget _app({required bool altoContraste, required double tamanoTexto}) {
+  Widget _app({
+    required bool altoContraste,
+    required double tamanoTexto,
+    bool modoOscuro = false,
+  }) {
     const rojo = Color(0xFFA62230);
     const rojoOscuro = Color(0xFF7D1726);
-    final colores = altoContraste
+    final colores = modoOscuro
+        ? ColorScheme.fromSeed(
+            seedColor: rojo,
+            brightness: Brightness.dark,
+            contrastLevel: altoContraste ? 1 : 0,
+          )
+        : altoContraste
         ? ColorScheme.fromSeed(seedColor: rojo, contrastLevel: 1).copyWith(
             primary: rojoOscuro,
             onPrimary: Colors.white,
@@ -273,10 +288,10 @@ class _GeoConnectAppState extends State<GeoConnectApp> {
         pageTransitionsTheme: const PageTransitionsTheme(
           builders: {TargetPlatform.android: TransicionEspoch()},
         ),
-        appBarTheme: const AppBarThemeData(
+        appBarTheme: AppBarThemeData(
           scrolledUnderElevation: 0,
           titleTextStyle: TextStyle(
-            color: Color(0xFF351D22),
+            color: modoOscuro ? colores.onSurface : const Color(0xFF351D22),
             fontSize: 21,
             fontWeight: FontWeight.w600,
           ),
