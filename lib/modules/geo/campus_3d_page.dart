@@ -139,7 +139,8 @@ class _Campus3dPageState extends State<Campus3dPage> {
       final p = ft['properties'] as Map<String, dynamic>;
       final nombre = modelosPorEdificio[p['id']]?.nombre ?? p['name'] as String;
       final geom = ft['geometry'] as Map<String, dynamic>;
-      final centro = colocacionDeHuella(geom);
+      final centro =
+          modelosPorEdificio[p['id']]?.posicion ?? colocacionDeHuella(geom);
       if (centro == null) continue;
       final imr = p['imr_code'] as String?;
       indice.add(
@@ -157,7 +158,7 @@ class _Campus3dPageState extends State<Campus3dPage> {
 
     for (final entry in modelosPorEdificio.entries) {
       final punto = entry.value.posicion;
-      if (punto == null) continue;
+      if (punto == null || indice.any((item) => item.id == entry.key)) continue;
       indice.add(
         _EspacioBuscable(
           id: entry.key,

@@ -41,17 +41,18 @@ const mapa = new maplibregl.Map({
   style: {
     version: 8,
     sources: {
-      esri: {
+      osm: {
         type: 'raster',
-        tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}'],
-        tileSize: 256, maxzoom: 16, attribution: '© Esri © OpenStreetMap',
+        tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+        tileSize: 256, maxzoom: 19,
+        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
       },
       campus: { type: 'geojson', data: '../gis/campus_buildings.geojson' },
       fie: { type: 'geojson', data: '../gis/fie_aulas_all.geojson' },
     },
     layers: [
       { id: 'fondo', type: 'background', paint: { 'background-color': '#EEF2F6' } },
-      { id: 'esri', type: 'raster', source: 'esri', paint: { 'raster-opacity': 0.9 } },
+      { id: 'suelo', type: 'raster', source: 'osm' },
       // Huellas invisibles: permiten tocar también los edificios que se ven como modelo.
       { id: 'huellas', type: 'fill', source: 'campus', paint: { 'fill-opacity': 0 } },
       {
@@ -85,15 +86,13 @@ const listo = new Promise((r) => mapa.on('load', r));
 const origenLngLat = [-78.67625, -1.65555];
 const origen = maplibregl.MercatorCoordinate.fromLngLat(origenLngLat, 0);
 const metro = origen.meterInMercatorCoordinateUnits();
-const metrosPorGradoLat = 110540;
-const metrosPorGradoLon = 111320 * Math.cos(origenLngLat[1] * Math.PI / 180);
 const objetos = {};
 let pisoActivo = null;
 
 // Con un piso activo, cada modelo muestra solo sus plantas hasta ese piso y
 // oculta la cubierta, como el visor por pisos.
 function mostrarPiso(objeto) {
-  for (const nodo of objeto.children) {
+  for (const nodo of objeto.children[0].children) {
     const i = ORDEN_PISOS.findIndex((p) => nodo.name.endsWith(`_${p}`));
     nodo.visible = pisoActivo === null || (i >= 0 && i <= pisoActivo);
   }
@@ -126,12 +125,18 @@ const capaModelos = {
     const cargador = new GLTFLoader();
     for (const m of modelos) {
       cargador.load(`../modelos3d/${m.archivo}`, (gltf) => {
-        const objeto = gltf.scene;
+        const objeto = new THREE.Group();
+        const modelo = gltf.scene;
+        const centro = new THREE.Box3().setFromObject(modelo).getCenter(new THREE.Vector3());
+        modelo.position.x -= centro.x;
+        modelo.position.z -= centro.z;
+        objeto.add(modelo);
         // Antihorario visto desde arriba: lleva el eje este (x) hacia el norte (-z).
         objeto.rotation.y = THREE.MathUtils.degToRad(m.rotacion);
+        const posicion = maplibregl.MercatorCoordinate.fromLngLat([m.lon, m.lat], 0);
         objeto.position.set(
-          (m.lon - origenLngLat[0]) * metrosPorGradoLon, 0,
-          -(m.lat - origenLngLat[1]) * metrosPorGradoLat,
+          (posicion.x - origen.x) / metro, 0,
+          (posicion.y - origen.y) / metro,
         );
         objeto.userData.edificioId = m.id;
         this.escena.add(objeto);

@@ -33,12 +33,14 @@ const modelosPorEdificio = <String, Modelo3d>{
     'Modular_de_aulas.glb',
     'Modular de aulas (B45)',
     rotacion: 139,
+    posicion: (lat: -1.65548, lon: -78.67625),
   ),
   // 99 %.
   'bldg_121': Modelo3d(
     'Lab_Diseno_Grafico.glb',
     'Laboratorio de Diseño Gráfico (B46)',
     rotacion: 138,
+    posicion: (lat: -1.65520, lon: -78.67656),
   ),
   // 90 %. EJEMPLO - VALIDAR: el GeoJSON lo llama «Laboratorio de Industria 4.0
   // y Robótica».
@@ -46,6 +48,7 @@ const modelosPorEdificio = <String, Modelo3d>{
     'Lab_Electronica_Automatizacion.glb',
     'Laboratorio de Robótica y Electrónica (B47)',
     rotacion: 138,
+    posicion: (lat: -1.65568, lon: -78.67665),
   ),
   // 62 %: misma forma (bloque escalonado con extremo redondo), pero el modelo
   // mide unas 1,25 veces la huella del GeoJSON por lado. Confirmado por el equipo.
@@ -53,34 +56,33 @@ const modelosPorEdificio = <String, Modelo3d>{
     'FIE_Edificio_Principal.glb',
     'Edificio principal de la FIE (B20)',
     rotacion: 338,
+    posicion: (lat: -1.65615, lon: -78.67589),
   ),
   // Posición aproximada según la zona amarilla indicada por el equipo.
   'abejita': Modelo3d(
     'Abejita.glb',
     'Abejita',
     rotacion: 228,
-    posicion: (lat: -1.65619, lon: -78.67851),
+    posicion: (lat: -1.65620, lon: -78.67899),
   ),
-  // Sin huella en el GeoJSON: el equipo marcó el espacio libre al oeste del
-  // edificio principal. Orientación corregida por el equipo sobre el mapa:
-  // 48° (perpendicular a la calle Longitudinal 2, de 138° en OpenStreetMap).
+  // Centros de las zonas roja, azul y rosa sobre el plano de OpenStreetMap.
   'ciencias_basicas': Modelo3d(
     'B44_Ciencias_Basicas.glb',
     'Ciencias Básicas (B44)',
     rotacion: 48,
-    posicion: (lat: -1.65575, lon: -78.67508),
+    posicion: (lat: -1.65591, lon: -78.67476),
   ),
   'cafeteria_fie': Modelo3d(
     'Cafeteria_FIE.glb',
     'Cafetería de la FIE',
     rotacion: 48,
-    posicion: (lat: -1.65589, lon: -78.67625),
+    posicion: (lat: -1.65595, lon: -78.67628),
   ),
   'diseno_grafico': Modelo3d(
     'Diseno_grafico.glb',
     'Aulas de Diseño Gráfico',
     rotacion: 48,
-    posicion: (lat: -1.656395, lon: -78.676409),
+    posicion: (lat: -1.65655, lon: -78.67641),
   ),
 };
 
