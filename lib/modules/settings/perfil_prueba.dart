@@ -18,6 +18,7 @@ class _PerfilPruebaState extends State<PerfilPrueba> {
   );
   final _formulario = GlobalKey<FormState>();
   final _correo = TextEditingController();
+  final _contrasena = TextEditingController();
   late String? _sesion = widget.preferencias?.get(_claveCorreo);
   bool _guardando = false;
   String? _error;
@@ -40,6 +41,7 @@ class _PerfilPruebaState extends State<PerfilPrueba> {
         await widget.preferencias?.put(_claveCorreo, correo);
       }
       if (!mounted) return;
+      _contrasena.clear();
       if (correo == null) _correo.clear();
       setState(() => _sesion = correo);
     } catch (_) {
@@ -60,6 +62,7 @@ class _PerfilPruebaState extends State<PerfilPrueba> {
   @override
   void dispose() {
     _correo.dispose();
+    _contrasena.dispose();
     super.dispose();
   }
 
@@ -84,14 +87,16 @@ class _PerfilPruebaState extends State<PerfilPrueba> {
                 Icon(Icons.badge_outlined, color: colores.onPrimary, size: 26),
                 const SizedBox(height: 12),
                 Text(
-                  sesion == null ? 'Correo institucional' : 'Sesión simulada',
+                  sesion == null
+                      ? 'Correo institucional'
+                      : 'Sesión del prototipo',
                   style: tema.textTheme.titleLarge?.copyWith(
                     color: colores.onPrimary,
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  sesion ?? 'Prueba cómo se vería tu perfil ESPOCH con un correo de ejemplo.',
+                  sesion ?? 'Usa tu correo @espoch.edu.ec y una contraseña ficticia. Esta demostración solo comprueba el dominio.',
                   style: tema.textTheme.bodyMedium?.copyWith(
                     color: colores.onPrimary,
                   ),
@@ -107,34 +112,41 @@ class _PerfilPruebaState extends State<PerfilPrueba> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('Correo de prueba'),
-                const SizedBox(height: 8),
                 TextFormField(
                   controller: _correo,
                   enabled: !_guardando,
                   validator: _validar,
-                  onFieldSubmitted: (_) => _entrar(),
                   keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.done,
+                  textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
+                    labelText: 'Correo institucional',
                     hintText: _ejemplo,
                     prefixIcon: Icon(Icons.mail_outline),
                     border: OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),
+                TextFormField(
+                  controller: _contrasena,
+                  enabled: !_guardando,
+                  obscureText: true,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  autofillHints: null,
+                  validator: (valor) => valor == null || valor.isEmpty
+                      ? 'Escribe una contraseña ficticia.'
+                      : null,
+                  onFieldSubmitted: (_) => _entrar(),
+                  decoration: const InputDecoration(
+                    labelText: 'Contraseña ficticia',
+                    prefixIcon: Icon(Icons.lock_outline),
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 12),
                 FilledButton(
                   onPressed: _guardando ? null : _entrar,
-                  child: const Text('Simular inicio de sesión'),
-                ),
-                TextButton(
-                  onPressed: _guardando
-                      ? null
-                      : () {
-                          _correo.text = _ejemplo;
-                          _entrar();
-                        },
-                  child: const Text('Usar correo de ejemplo'),
+                  child: const Text('Iniciar sesión'),
                 ),
               ],
             ),
@@ -143,10 +155,14 @@ class _PerfilPruebaState extends State<PerfilPrueba> {
           OutlinedButton.icon(
             onPressed: _guardando ? null : () => _cambiarSesion(null),
             icon: const Icon(Icons.logout),
-            label: const Text('Cerrar sesión de prueba'),
+            label: const Text('Cerrar sesión'),
           ),
         const SizedBox(height: 12),
-        const Text('La sesión de prueba se guarda en este dispositivo.'),
+        Text(
+          widget.preferencias == null
+              ? 'Almacenamiento no disponible. La sesión es temporal.'
+              : 'Solo se guarda el correo en este dispositivo. La contraseña no se guarda ni se envía.',
+        ),
         if (_error case final error?) ...[
           const SizedBox(height: 8),
           Semantics(

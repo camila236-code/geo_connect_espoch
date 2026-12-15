@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:geo_connect_espoch/modules/alerts/alerta_prueba.dart';
+import 'package:geo_connect_espoch/modules/alerts/emergencia.dart';
 import 'package:geo_connect_espoch/modules/calendario/calendario_page.dart';
 import 'package:geo_connect_espoch/modules/geo/aula_detalle_page.dart';
 import 'package:geo_connect_espoch/modules/geo/campus_3d_page.dart';
@@ -79,7 +80,8 @@ GoRouter _crearRouter(Box<String>? preferencias, AlertaPrueba alerta) =>
             GoRoute(path: '/map', builder: (context, state) => const GeoPage()),
             GoRoute(
               path: '/map3d',
-              builder: (context, state) => const Campus3dPage(),
+              builder: (context, state) =>
+                  Campus3dPage(destino: state.uri.queryParameters['destino']),
             ),
             GoRoute(
               path: '/elearning',
@@ -197,7 +199,11 @@ class GeoConnectApp extends StatefulWidget {
 
 class _GeoConnectAppState extends State<GeoConnectApp> {
   late final _alerta = AlertaPrueba(
-    activa: widget.preferencias?.get(AlertaPrueba.claveActiva) == 'true',
+    config: ConfigEmergencia.leer(
+      widget.preferencias?.get(ConfigEmergencia.clave),
+      pruebaAnterior:
+          widget.preferencias?.get(AlertaPrueba.claveActiva) == 'true',
+    ),
     mensaje:
         widget.preferencias?.get(AlertaPrueba.claveMensaje) ??
         AlertaPrueba.mensajePredeterminado,

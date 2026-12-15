@@ -37,12 +37,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(guardada, imagen);
     expect(find.byType(InteractiveViewer), findsOneWidget);
+    await tester.tap(find.byType(InteractiveViewer));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Cerrar vista ampliada'), findsOneWidget);
+    await tester.tap(find.byTooltip('Cerrar vista ampliada'));
+    await tester.pumpAndSettle();
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(app);
     await tester.pumpAndSettle();
     expect(find.text('Reemplazar imagen'), findsOneWidget);
     await tester.ensureVisible(find.text('Borrar copia'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Borrar copia'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Borrar'));

@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:geo_connect_espoch/modules/alerts/alerta_prueba.dart';
+import 'package:geo_connect_espoch/modules/alerts/emergencia.dart';
 import 'package:geo_connect_espoch/modules/alerts/panel_alerta_prueba.dart';
 import 'package:geo_connect_espoch/widgets/icono_navegacion.dart';
 import 'package:go_router/go_router.dart';
@@ -37,6 +38,7 @@ class _BarraPrincipalState extends State<BarraPrincipal>
   final _zonaCancelar = GlobalKey();
   int? _punteroCuenta;
   bool _abrirAjustes = false;
+  bool _sobreCancelar = false;
 
   @override
   void initState() {
@@ -49,7 +51,10 @@ class _BarraPrincipalState extends State<BarraPrincipal>
     if (state != AppLifecycleState.resumed) {
       _punteroCuenta = null;
       _abrirAjustes = false;
-      widget.alerta.cancelar();
+      _sobreCancelar = false;
+      if (widget.alerta.fase != FaseAlertaPrueba.completada) {
+        widget.alerta.cancelar();
+      }
     }
   }
 
@@ -71,20 +76,12 @@ class _BarraPrincipalState extends State<BarraPrincipal>
     return true;
   }
 
-  void _comprobarZona(Offset posicion) {
-    if (widget.alerta.fase != FaseAlertaPrueba.armada) return;
+  bool _dentro(Offset posicion) {
+    if (widget.alerta.fase != FaseAlertaPrueba.armada) return false;
     final zona = _zonaCancelar.currentContext?.findRenderObject() as RenderBox?;
-    if (zona != null &&
-        (Offset.zero & zona.size).contains(zona.globalToLocal(posicion))) {
-      _punteroCuenta = null;
-      widget.alerta.cancelar();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Alerta cancelada'),
-          duration: Duration(seconds: 2),
-        ),
-      );
-    }
+    return zona != null &&
+        zona.hasSize &&
+        (Offset.zero & zona.size).contains(zona.globalToLocal(posicion));
   }
 
   Widget _destinoCuenta(Widget destino) => ListenableBuilder(
@@ -93,15 +90,28 @@ class _BarraPrincipalState extends State<BarraPrincipal>
     builder: (context, child) => Listener(
       behavior: HitTestBehavior.opaque,
       onPointerDown: (evento) {
+        _sobreCancelar = false;
         _punteroCuenta ??= evento.pointer;
       },
       onPointerMove: (evento) {
-        if (evento.pointer == _punteroCuenta) _comprobarZona(evento.position);
+        if (evento.pointer != _punteroCuenta) return;
+        final dentro = _dentro(evento.position);
+        if (dentro != _sobreCancelar) setState(() => _sobreCancelar = dentro);
       },
       onPointerUp: (evento) {
         if (evento.pointer != _punteroCuenta) return;
-        _comprobarZona(evento.position);
         _punteroCuenta = null;
+        if (_dentro(evento.position)) {
+          _sobreCancelar = false;
+          widget.alerta.cancelar();
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Alerta cancelada'),
+              duration: Duration(seconds: 2),
+            ),
+          );
+          return;
+        }
         widget.alerta.soltar();
         if (_abrirAjustes) {
           _abrirAjustes = false;
@@ -290,7 +300,9 @@ class _BarraPrincipalState extends State<BarraPrincipal>
                               Semantics(
                                 liveRegion: true,
                                 child: Text(
-                                  'Mantén Cuenta pulsado',
+                                  widget.alerta.config.real
+                                      ? 'Mantén Cuenta para activar la alerta'
+                                      : 'Mantén Cuenta pulsado',
                                   style: TextStyle(
                                     color: colores.onInverseSurface,
                                   ),
@@ -330,9 +342,13 @@ class _BarraPrincipalState extends State<BarraPrincipal>
                             alignment: AlignmentDirectional.centerStart,
                             child: ConstrainedBox(
                               key: _zonaCancelar,
-                              constraints: const BoxConstraints(maxWidth: 172),
+                              constraints: const BoxConstraints.tightFor(
+                                width: 172,
+                              ),
                               child: Material(
-                                color: colores.surface,
+                                color: _sobreCancelar
+                                    ? colores.primaryContainer
+                                    : colores.surface,
                                 shape: RoundedRectangleBorder(
                                   side: BorderSide(color: colores.outline),
                                   borderRadius: BorderRadius.circular(12),
@@ -345,14 +361,16 @@ class _BarraPrincipalState extends State<BarraPrincipal>
                                         CrossAxisAlignment.start,
                                     children: [
                                       Icon(
-                                        Icons.backspace_outlined,
+                                        _sobreCancelar
+                                            ? Icons.cancel
+                                            : Icons.backspace_outlined,
                                         color: colores.primary,
                                       ),
                                       const SizedBox(height: 8),
                                       Semantics(
                                         liveRegion: true,
                                         child: Text(
-                                          'Desliza aquí para cancelar',
+                                          'Suelta aquí para cancelar',
                                           style: Theme.of(context)
                                               .textTheme
                                               .titleMedium,
@@ -375,7 +393,15 @@ class _BarraPrincipalState extends State<BarraPrincipal>
                                   horizontal: 20,
                                 ),
                                 child: Text(
-                                  'Suelta para confirmar la prueba',
+                                  _sobreCancelar
+                                      ? 'Suelta para cancelar'
+                                      : switch (widget.alerta.config.modo) {
+                                          ModoAlerta.directo => 'Suelta para enviar SMS de emergencia',
+                                          ModoAlerta.manual =>
+                                            'Suelta para preparar la alerta',
+                                          _ =>
+                                            'Suelta para confirmar la prueba',
+                                        },
                                   textAlign: TextAlign.center,
                                   style: TextStyle(color: colores.onTertiary),
                                 ),

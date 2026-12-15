@@ -187,7 +187,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Modo de prueba'), findsOneWidget);
     expect(
-      find.text('Envío real pendiente de un destinatario autorizado.'),
+      find.text('Agrega contactos y activa la alerta para pedir ayuda.'),
       findsOneWidget,
     );
   });
@@ -252,20 +252,29 @@ void main() {
       await tester.tap(find.widgetWithText(ListTile, 'Perfil'));
       await tester.pumpAndSettle();
 
-      await tester.enterText(find.byType(TextFormField), 'usuario@otro.edu.ec');
-      await tester.tap(find.text('Simular inicio de sesión'));
+      await tester.enterText(
+        find.byType(TextFormField).first,
+        'usuario@otro.edu.ec',
+      );
+      await tester.tap(find.text('Iniciar sesión'));
       await tester.pumpAndSettle();
       expect(
         find.text('Usa un correo con el dominio @espoch.edu.ec.'),
         findsOneWidget,
       );
-      await tester.tap(find.text('Usar correo de ejemplo'));
+      expect(find.text('Escribe una contraseña ficticia.'), findsOneWidget);
+      await tester.enterText(
+        find.byType(TextFormField).first,
+        'Estudiante.Demo@espoch.edu.ec',
+      );
+      await tester.enterText(find.byType(TextFormField).last, 'x');
+      await tester.tap(find.text('Iniciar sesión'));
       await tester.pumpAndSettle();
       expect(find.text('estudiante.demo@espoch.edu.ec'), findsOneWidget);
-      expect(find.text('Sesión simulada'), findsOneWidget);
-      await tester.tap(find.text('Cerrar sesión de prueba'));
+      expect(find.text('Sesión del prototipo'), findsOneWidget);
+      await tester.tap(find.text('Cerrar sesión'));
       await tester.pumpAndSettle();
-      expect(find.text('Simular inicio de sesión'), findsOneWidget);
+      expect(find.text('Iniciar sesión'), findsOneWidget);
     },
   );
 }

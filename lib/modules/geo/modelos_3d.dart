@@ -69,8 +69,8 @@ const modelosPorEdificio = <String, Modelo3d>{
   'ciencias_basicas': Modelo3d(
     'B44_Ciencias_Basicas.glb',
     'Ciencias Básicas (B44)',
-    rotacion: 48,
-    posicion: (lat: -1.65591, lon: -78.67476),
+    rotacion: 228,
+    posicion: (lat: -1.6559335, lon: -78.6748022),
   ),
   'cafeteria_fie': Modelo3d(
     'Cafeteria_FIE.glb',

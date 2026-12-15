@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geo_connect_espoch/modules/alerts/alerta_prueba.dart';
+import 'package:geo_connect_espoch/modules/alerts/emergencia.dart';
 import 'package:geo_connect_espoch/widgets/barra_principal.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,6 +45,40 @@ void main() {
   }
 
   final cuenta = find.text('Cuenta');
+
+  testWidgets('el gesto solo solicita SMS al soltar fuera de Cancelar', (
+    tester,
+  ) async {
+    await montar(tester);
+    final canal = tester.binding.defaultBinaryMessenger;
+    var envios = 0;
+    canal.setMockMethodCallHandler(Emergencia.canal, (call) async {
+      if (call.method != 'enviarSms') return null;
+      envios++;
+      return 'enviado';
+    });
+    addTearDown(() => canal.setMockMethodCallHandler(Emergencia.canal, null));
+    alerta.config = const ConfigEmergencia(
+      modo: ModoAlerta.directo,
+      contactos: [Contacto('Demo', '+12025550101', '')],
+    );
+    await tester.pumpAndSettle();
+    for (final salir in [false, true]) {
+      final inicio = tester.getCenter(cuenta);
+      final dedo = await tester.startGesture(inicio);
+      await tester.pump(const Duration(seconds: 3));
+      await dedo.moveTo(
+        tester.getCenter(find.text('Suelta aquí para cancelar')),
+      );
+      await tester.pump();
+      expect(envios, 0);
+      if (salir) await dedo.moveTo(inicio);
+      await dedo.up();
+      await tester.pumpAndSettle();
+      expect(envios, salir ? 1 : 0);
+    }
+    expect(find.textContaining('Entrega sin verificar'), findsOneWidget);
+  });
 
   test('una preferencia de mensaje vacía recupera el texto predeterminado', () {
     final alerta = AlertaPrueba(mensaje: '  ');
@@ -116,23 +151,36 @@ void main() {
     expect(completadas, 1);
   });
 
-  testWidgets('entrar en la zona cancela aunque el dedo vuelva a Cuenta', (
-    tester,
-  ) async {
+  testWidgets('solo se cancela al soltar dentro de la zona', (tester) async {
     await montar(tester);
     final origen = tester.getCenter(cuenta);
     final dedo = await tester.startGesture(origen);
     await tester.pump(const Duration(seconds: 3));
-    final zona = find.text('Desliza aquí para cancelar');
+    final zona = find.text('Suelta aquí para cancelar');
     expect(zona, findsOneWidget);
     await dedo.moveTo(tester.getCenter(zona));
     await tester.pump();
-    expect(find.text('Alerta cancelada'), findsOneWidget);
-    await dedo.moveTo(origen);
+    expect(alerta.fase, FaseAlertaPrueba.armada);
     await dedo.up();
     await tester.pump();
+    expect(find.text('Alerta cancelada'), findsOneWidget);
     expect(alerta.fase, FaseAlertaPrueba.reposo);
     expect(find.text('Prueba completada'), findsNothing);
+  });
+
+  testWidgets('pasar por Cancelar y soltar fuera confirma', (tester) async {
+    await montar(tester);
+    final origen = tester.getCenter(cuenta);
+    final dedo = await tester.startGesture(origen);
+    await tester.pump(const Duration(seconds: 3));
+    await dedo.moveTo(tester.getCenter(find.text('Suelta aquí para cancelar')));
+    await tester.pump();
+    expect(alerta.fase, FaseAlertaPrueba.armada);
+    await dedo.moveTo(origen);
+    await tester.pump();
+    await dedo.up();
+    await tester.pump();
+    expect(alerta.fase, FaseAlertaPrueba.completada);
   });
 
   testWidgets('perder el foco con el gesto armado no completa la alerta', (

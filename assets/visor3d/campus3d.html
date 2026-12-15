@@ -18,6 +18,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from './loaders/GLTFLoader.js';
+import { navegador } from './rutas.js';
 
 const parametros = new URLSearchParams(location.search);
 // [{id, archivo, lat, lon, rotacion}]: centro de la huella y giro medido (modelos_3d.dart).
@@ -143,12 +144,16 @@ const capaModelos = {
   },
 };
 
+let rutas;
 mapa.on('load', () => {
   mapa.addLayer(capaModelos);
   actualizarFiltros();
+  rutas = navegador(mapa, objetos, origen, metro, avisar);
+  avisar({ruta:'listo'});
 });
 
 mapa.on('click', (e) => {
+  if (rutas?.tocar(e.lngLat)) return;
   if (capaModelos.camara && Object.keys(objetos).length) {
     const canvas = mapa.getCanvas();
     const x = 2 * e.point.x / canvas.clientWidth - 1;
@@ -173,6 +178,14 @@ mapa.on('click', (e) => {
 // Órdenes que envía Flutter con runJavaScript.
 let marcadorYo;
 window.geo = {
+  async elegirOrigen() { await listo; rutas.elegir(); },
+  async borrarRuta() { await listo; rutas.limpiar(); },
+  async ruta(a,b) {
+    await listo;
+    pisoActivo = b.piso;
+    actualizarFiltros();
+    await rutas.trazar(a,b);
+  },
   async irA(lat, lon, zoom) {
     await listo;
     mapa.flyTo({ center: [lon, lat], zoom, pitch: 55, bearing: -18, duration: 700 });

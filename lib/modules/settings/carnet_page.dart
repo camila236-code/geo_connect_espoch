@@ -52,6 +52,45 @@ class _CarnetPageState extends State<CarnetPage> {
     }
   }
 
+  void _ampliar(Uint8List imagen) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => Dialog.fullscreen(
+        backgroundColor: Colors.black,
+        child: SafeArea(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              InteractiveViewer(
+                maxScale: 8,
+                child: Image.memory(
+                  imagen,
+                  fit: BoxFit.contain,
+                  semanticLabel: 'Carné ESPOCH ampliado',
+                  errorBuilder: (_, _, _) => const Center(
+                    child: Text(
+                      'No se pudo mostrar el carné.',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  ),
+                ),
+              ),
+              PositionedDirectional(
+                top: 8,
+                end: 8,
+                child: IconButton.filled(
+                  tooltip: 'Cerrar vista ampliada',
+                  onPressed: () => Navigator.pop(ctx),
+                  icon: const Icon(Icons.close),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _confirmarBorrado() async {
     final confirmar = await showDialog<bool>(
       context: context,
@@ -95,20 +134,29 @@ class _CarnetPageState extends State<CarnetPage> {
         if (imagen == null)
           const Text('Guarda una imagen de tu carné en este dispositivo.')
         else
-          SizedBox(
-            height: 340,
-            child: InteractiveViewer(
-              child: Image.memory(
-                imagen,
-                fit: BoxFit.contain,
-                semanticLabel: 'Copia guardada del carné ESPOCH',
-                errorBuilder: (_, _, _) => const Center(
-                  child: Text(
-                    'La imagen no se pudo mostrar. Puedes reemplazarla.',
+          GestureDetector(
+            onTap: () => _ampliar(imagen),
+            child: SizedBox(
+              height: 340,
+              child: InteractiveViewer(
+                child: Image.memory(
+                  imagen,
+                  fit: BoxFit.contain,
+                  semanticLabel: 'Copia guardada del carné ESPOCH',
+                  errorBuilder: (_, _, _) => const Center(
+                    child: Text(
+                      'La imagen no se pudo mostrar. Puedes reemplazarla.',
+                    ),
                   ),
                 ),
               ),
             ),
+          ),
+        if (imagen != null)
+          FilledButton.tonalIcon(
+            onPressed: () => _ampliar(imagen),
+            icon: const Icon(Icons.fullscreen),
+            label: const Text('Ampliar carné'),
           ),
         const SizedBox(height: 12),
         OutlinedButton.icon(

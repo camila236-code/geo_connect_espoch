@@ -3,6 +3,7 @@ import 'package:geo_connect_espoch/modules/geo/aulas_registradas.dart';
 import 'dart:convert';
 
 import 'zonas_fie.dart';
+import 'guia_ruta.dart';
 
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
@@ -43,7 +44,8 @@ class _EspacioBuscable {
 /// Mapa 3D del campus ESPOCH: extrusiones, modelos de los edificios, pisos de
 /// la FIE, búsqueda y GPS. El mapa es la página assets/visor3d/campus3d.html.
 class Campus3dPage extends StatefulWidget {
-  const Campus3dPage({super.key});
+  const Campus3dPage({super.key, this.destino});
+  final String? destino;
 
   @override
   State<Campus3dPage> createState() => _Campus3dPageState();
@@ -67,6 +69,68 @@ class _Campus3dPageState extends State<Campus3dPage> {
   /// `null` = vista exterior; `0/1/2` = PB/P1/P2 de la FIE.
   int? _pisoActivo;
   bool _buscandoGps = false;
+  EtiquetaSala? _destino, _salida;
+  Map<String, dynamic>? _ruta;
+  bool _marcando = false;
+  bool _listo = false;
+  int _solicitud = 0;
+
+  Map<String, Object> _lugar(EtiquetaSala sala) {
+    final centro = modelosPorEdificio[sala.edificio]!.posicion!;
+    return {
+      'id': sala.id,
+      'edificio': sala.edificio,
+      'piso': sala.piso,
+      'lon': centro.lon,
+      'lat': centro.lat,
+    };
+  }
+
+  void _cancelarRuta() {
+    _solicitud++;
+    setState(() {
+      _destino = null;
+      _salida = null;
+      _ruta = null;
+      _marcando = false;
+    });
+    _js('window.geo?.borrarRuta()');
+  }
+
+  Future<void> _comoLlegar(EtiquetaSala sala) async {
+    FocusScope.of(context).unfocus();
+    final origen = await elegirSalida(context, sala, _etiquetas.values);
+    if (!mounted || origen == null) return;
+    _cancelarRuta();
+    setState(() {
+      _destino = sala;
+      _resultados = [];
+      _busquedaCtrl.text = sala.nombre;
+      _marcando = origen == OrigenRuta.mapa;
+      if (origen is EtiquetaSala) _salida = origen;
+    });
+    if (!_listo) {
+      _avisar('El mapa todavía se está cargando. Inténtalo de nuevo.');
+      _cancelarRuta();
+    } else if (_marcando) {
+      await _seleccionarPiso(null, animarCamara: false);
+      if (_marcando) await _js('geo.elegirOrigen()');
+    } else if (origen is EtiquetaSala) {
+      await _trazar(_lugar(origen));
+    } else {
+      await _irAMiUbicacion(paraRuta: true);
+    }
+  }
+
+  Future<void> _trazar(Object origen) async {
+    final sala = _destino;
+    if (sala == null) return;
+    setState(() {
+      _marcando = false;
+      _pisoActivo = sala.piso;
+    });
+    await _js('geo.ruta(${jsonEncode(origen)},${jsonEncode(_lugar(sala))})');
+  }
 
   @override
   void initState() {
@@ -178,7 +242,7 @@ class _Campus3dPageState extends State<Campus3dPage> {
       );
     }
 
-    // Para salas sin geometría interior, localizar solo el edificio.
+    // El visor convierte los centros locales de las zonas a coordenadas del campus.
     final edificios = {
       for (final item in indice)
         if (item.piso == null) item.id: item,
@@ -194,6 +258,7 @@ class _Campus3dPageState extends State<Campus3dPage> {
           subtitulo:
               '${edificio.nombre} · Planta ${sala.piso} · Ubicación del edificio',
           categoria: 'sala',
+          piso: sala.piso,
           lat: edificio.lat,
           lon: edificio.lon,
         ),
@@ -230,6 +295,7 @@ class _Campus3dPageState extends State<Campus3dPage> {
   }
 
   Future<void> _irAEspacio(_EspacioBuscable item) async {
+    if (_destino != null) _cancelarRuta();
     FocusScope.of(context).unfocus();
     setState(() {
       _resultados = [];
@@ -283,6 +349,30 @@ class _Campus3dPageState extends State<Campus3dPage> {
 
   Future<void> _alTocarMapa(String mensaje) async {
     final props = jsonDecode(mensaje) as Map<String, dynamic>;
+    if (props['ruta'] != null) {
+      switch (props['ruta']) {
+        case 'listo':
+          _listo = true;
+          if (widget.destino != null) {
+            final salas = await _aulas;
+            if (!mounted) return;
+            for (final sala in salas) {
+              if (sala.id == widget.destino) {
+                await _comoLlegar(sala);
+                break;
+              }
+            }
+          }
+        case 'origen':
+          if (_marcando) await _trazar(props['punto']);
+        case 'lista':
+          if (_destino != null) setState(() => _ruta = props);
+        case 'error':
+          _cancelarRuta();
+          _avisar(props['mensaje']);
+      }
+      return;
+    }
     final nombre =
         modelosPorEdificio[props['id']]?.nombre ??
         (props['name'] as String?) ??
@@ -330,11 +420,20 @@ class _Campus3dPageState extends State<Campus3dPage> {
           'Coordenadas: ${lat.toStringAsFixed(6)}, ${lon.toStringAsFixed(6)}',
           style: Theme.of(context).textTheme.bodyMedium,
         ),
-        if (tieneModelo && edificioId != null)
+        if (tieneModelo && !esEdificio && _etiquetas[zona] != null)
+          FilledButton.icon(
+            onPressed: () {
+              Navigator.pop(contextoFicha);
+              _comoLlegar(_etiquetas[zona]!);
+            },
+            icon: const Icon(Icons.directions_walk),
+            label: const Text('Cómo llegar'),
+          ),
+        if (tieneModelo && edificioId != null && esEdificio)
           AulasRegistradas(
             edificio: edificioId,
             aulas: _aulas,
-            seleccion: esEdificio ? null : zona,
+            alTrazar: _comoLlegar,
           ),
         if (tieneModelo) ...[
           const SizedBox(height: 16),
@@ -371,7 +470,9 @@ class _Campus3dPageState extends State<Campus3dPage> {
     );
   }
 
-  Future<void> _irAMiUbicacion() async {
+  Future<void> _irAMiUbicacion({bool paraRuta = false}) async {
+    final solicitud = _solicitud;
+    var localizada = false;
     setState(() => _buscandoGps = true);
     try {
       final enabled = await Geolocator.isLocationServiceEnabled();
@@ -392,13 +493,22 @@ class _Campus3dPageState extends State<Campus3dPage> {
       final pos = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 15),
         ),
       );
-      if (!mounted) return;
+      if (!mounted || solicitud != _solicitud) return;
+      if (paraRuta) {
+        await _trazar([pos.longitude, pos.latitude]);
+        localizada = true;
+        return;
+      }
       await _js('geo.ubicacion(${pos.latitude}, ${pos.longitude})');
     } catch (_) {
       _avisar('No se pudo obtener la ubicación GPS.');
     } finally {
+      if (mounted && paraRuta && !localizada && solicitud == _solicitud) {
+        _cancelarRuta();
+      }
       if (mounted) setState(() => _buscandoGps = false);
     }
   }
@@ -422,6 +532,7 @@ class _Campus3dPageState extends State<Campus3dPage> {
             icon: const Icon(Icons.center_focus_strong),
             tooltip: 'Vista general FIE',
             onPressed: () {
+              if (_destino != null) _cancelarRuta();
               _seleccionarPiso(null, animarCamara: false);
               _js('geo.irA(-1.65555, -78.67625, 17.5)');
             },
@@ -521,7 +632,79 @@ class _Campus3dPageState extends State<Campus3dPage> {
             ),
             // Con el teclado abierto la barra inferior achica el mapa: el panel se
             // oculta si no cabe, para no tapar el buscador ni los resultados.
-            if (espacio.maxHeight > 600 && _resultados.isEmpty)
+            if (_destino case final EtiquetaSala sala)
+              Positioned(
+                left: 10,
+                right: 10,
+                bottom: 8,
+                child: SafeArea(
+                  top: false,
+                  child: Card(
+                    elevation: 5,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ListTile(
+                          dense: true,
+                          title: Text(
+                            _marcando
+                                ? 'Toca el punto de partida'
+                                : sala.nombre,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          subtitle: Text(
+                            _marcando
+                                ? 'Destino · ${sala.nombre}'
+                                : _ruta == null
+                                ? 'Buscando la ruta…'
+                                : '${_ruta!['mismo'] == true ? 'Mismo edificio' : '≈ ${_ruta!['metros']} m'} · ${descripcionSala(sala)}',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          trailing: IconButton(
+                            tooltip: 'Cerrar ruta',
+                            icon: const Icon(Icons.close),
+                            onPressed: _cancelarRuta,
+                          ),
+                        ),
+                        if (_ruta != null) ...[
+                          Text(
+                            'Azul · caminos    Naranja · aproximación',
+                            style: tema.textTheme.bodySmall,
+                          ),
+                          Wrap(
+                            alignment: WrapAlignment.spaceEvenly,
+                            spacing: 8,
+                            children: [
+                              TextButton(
+                                onPressed: () => _comoLlegar(sala),
+                                child: const Text('Origen'),
+                              ),
+                              TextButton(
+                                onPressed: () => mostrarPasos(
+                                  context,
+                                  sala,
+                                  _ruta!,
+                                  _salida,
+                                ),
+                                child: const Text('Pasos'),
+                              ),
+                              FilledButton(
+                                onPressed: () => context.push(
+                                  '/modelo3d/${sala.edificio}?zona=${Uri.encodeQueryComponent(sala.id)}',
+                                ),
+                                child: const Text('Ver aula'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              )
+            else if (espacio.maxHeight > 600 && _resultados.isEmpty)
               PositionedDirectional(
                 start: 14,
                 end: 14,

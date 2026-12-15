@@ -328,6 +328,14 @@ plan.onpointermove = event => {
 };
 plan.onpointerup = plan.onpointercancel = () => { drag = null; };
 updateResults();
+const destinoRuta = new URLSearchParams(location.search).get('edificio');
+const llegada = buildings.find(item => item.id === destinoRuta);
+if (llegada) {
+  select(llegada);
+  if (matchMedia('(max-width: 900px)').matches) {
+    document.querySelector('.panel').scrollIntoView({block:'start'});
+  }
+}
 etiquetas.then(items => {
   if (!items.length) return;
   const byId = new Map(rooms.map(room => [room.id, room]));

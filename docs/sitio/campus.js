@@ -151,7 +151,7 @@ const campus = [
 {"id":"bldg_149","name":"Edificio 149","code":null,"area":28.1,"height":7,"points":[[1179,799],[1179,802],[1172,800],[1173,797],[1179,799]]},
 {"id":"abejita","name":"Abejita","code":"FIE","area":0,"height":0,"points":[[783,903],[792,894],[801,903],[792,912]]},
 {"id":"diseno_grafico","name":"Aulas de Diseño Gráfico","code":"FIE","area":0,"height":0,"points":[[1050,955],[1059,946],[1068,955],[1059,964]]},
-{"id":"ciencias_basicas","name":"Ciencias Básicas (B44)","code":"FIE","area":0,"height":0,"points":[[1215,891],[1224,882],[1233,891],[1224,900]]},
+{"id":"ciencias_basicas","name":"Ciencias Básicas (B44)","code":"FIE","area":0,"height":0,"points":[[1211,893],[1220,884],[1229,893],[1220,902]]},
 {"id":"cafeteria_fie","name":"Cafetería de la FIE","code":"FIE","area":0,"height":0,"points":[[1063,895],[1072,886],[1081,895],[1072,904]]}
 ];
 const modelos = [

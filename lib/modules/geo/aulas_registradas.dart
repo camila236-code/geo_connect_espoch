@@ -14,9 +14,11 @@ class AulasRegistradas extends StatelessWidget {
     required this.edificio,
     required this.aulas,
     this.seleccion,
+    this.alTrazar,
   });
   final String edificio;
   final String? seleccion;
+  final ValueChanged<EtiquetaSala>? alTrazar;
   final Future<List<EtiquetaSala>> aulas;
 
   @override
@@ -48,7 +50,21 @@ class AulasRegistradas extends StatelessWidget {
               contentPadding: EdgeInsets.zero,
               title: Text(s.nombre),
               subtitle: Text(s.piso == 0 ? 'Planta baja' : 'Piso ${s.piso}'),
-              trailing: const Icon(Icons.view_in_ar_rounded),
+              trailing: IconButton(
+                icon: const Icon(Icons.directions_walk),
+                tooltip: 'Cómo llegar a ${s.nombre}',
+                onPressed: () {
+                  final router = GoRouter.of(context);
+                  Navigator.of(context).pop();
+                  if (alTrazar != null) {
+                    alTrazar!(s);
+                  } else {
+                    router.push(
+                      '/map3d?destino=${Uri.encodeQueryComponent(s.id)}',
+                    );
+                  }
+                },
+              ),
               onTap: () {
                 final router = GoRouter.of(context);
                 Navigator.of(context).pop();

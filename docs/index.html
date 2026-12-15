@@ -10,6 +10,9 @@
   <link rel="stylesheet" href="sitio/estilos.css">
   <script defer src="sitio/navegacion.js"></script>
   <script defer src="sitio/presentacion.js"></script>
+  <script defer src="sitio/campus.js"></script>
+  <script defer src="sitio/recorridos.js"></script>
+  <script defer src="sitio/rutas-web.js"></script>
 </head>
 <body id="inicio">
   <header>
@@ -34,7 +37,7 @@
         <canvas aria-hidden="true"></canvas>
         <div class="intro">
           <h1 id="titulo">Geo Connect <span>ESPOCH</span></h1>
-          <p>Explora el campus en 3D, encuentra tu aula y accede a tus servicios académicos desde un solo lugar.</p>
+          <p>Encuentra tu aula, sigue la ruta en 3D y avisa a tus contactos de confianza si necesitas ayuda.</p>
           <div class="actions">
             <a class="cta" href="#descarga"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>Descargar para Android</a>
             <a class="explore" href="#funciones">Explorar la app <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 13l7 7 7-7"/></svg></a>
@@ -51,7 +54,7 @@
           <h2>Dentro de la app</h2>
           <div class="options">
             <button aria-pressed="true" data-file="43_campus_3d" data-alt="Mapa en 3D de los edificios de la FIE en Geo Connect">Mapa del campus
-              <span>Busca aulas y laboratorios por nombre o código. Alterna entre el mapa 2D y los edificios en 3D.</span>
+              <span>Busca tu aula y elige Cómo llegar para ver las indicaciones en el mapa 3D.</span>
             </button>
             <button aria-pressed="false" data-file="44_modelo3d_piso" data-alt="Vista por pisos del Modular de aulas de la FIE">Edificios por pisos
               <span>Explora 159 espacios en ocho edificios de la FIE. Elige un piso y toca una zona para ver su nombre.</span>
@@ -64,25 +67,47 @@
             </button>
           </div>
           <a class="directory" href="edificios.html">Consultar edificios →</a>
+          <a class="directory" href="#rutas">Probar una ruta →</a>
         </div>
       </div>
       <div id="funciones"></div>
     </section>
+    <section id="rutas" aria-labelledby="titulo-rutas">
+      <div>
+        <strong>ANDROID · VERSIÓN 1.2.5</strong>
+        <h2 id="titulo-rutas">Cómo llegar a tu aula</h2>
+        <p>Prueba una ruta entre edificios. En la app también puedes salir desde tu GPS, otra aula o un punto del mapa.</p>
+        <label>A · Desde<select id="desde"></select></label>
+        <label>B · Hasta<select id="hasta"></select></label>
+        <div class="resultado"><output id="distancia" aria-live="polite"></output><a id="ver-destino" href="edificios.html">Ver aulas del destino →</a></div>
+      </div>
+      <figure>
+        <svg id="trayecto" role="img"></svg>
+        <figcaption>Azul para los caminos y naranja para los accesos aproximados. Las puertas y escaleras están pendientes de verificación.
+        <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></figcaption>
+      </figure>
+    </section>
+    <section id="novedades" aria-label="Novedades de la aplicación">
+      <article><h3>Contactos de emergencia</h3><p>En Cuenta → Alerta, agrega contactos y activa el envío real. El GPS es opcional. Mantén pulsado Cuenta y suelta dentro de Cancelar para anular el aviso.</p></article>
+      <article><h3>Tu carné en grande</h3><p>Importa la imagen desde Cuenta → Carné ESPOCH. Tócala para verla a pantalla completa y amplíala con dos dedos, incluso sin conexión.</p></article>
+      <article><h3>Perfil de demostración</h3><p>Introduce tu correo @espoch.edu.ec y una contraseña ficticia. La app recuerda tu correo hasta que cierres sesión. No uses tu contraseña institucional.</p></article>
+    </section>
     <section id="preguntas">
       <h2>Preguntas frecuentes</h2>
       <div>
-        <details><summary>¿Qué versión puedo descargar?</summary><p>La versión de prueba v1.2.4 añade el modo oscuro y el acceso a ESPOCH Pass desde Cuenta. Puedes importar una imagen de tu carné y consultarla sin conexión. El mapa 3D muestra Abejita sobre la huella de FIE – Sistemas y permite explorar los edificios por pisos.</p></details>
+        <details><summary>¿Qué cambió en el mapa?</summary><p>La versión 1.2.5 añade recorridos con rayas, giros y distancias. En la app, busca el aula, elige Cómo llegar y toca Ver aula para abrir el piso indicado. También se corrigieron la orientación, la posición y las texturas de Ciencias Básicas (B44).</p></details>
+        <details><summary>¿Cuándo se envía una alerta?</summary><p>En modo de prueba nadie recibe mensajes. Con el envío real activado, mantén pulsado Cuenta y suelta fuera de Cancelar. Pasar sobre esa zona y salir no cancela. Con permiso y servicio móvil, Android intenta enviar un SMS por contacto con teléfono. Pueden aplicarse cargos. Sin permiso, abre Mensajes y pulsa Enviar. El correo siempre requiere envío manual.</p></details>
         <details><summary>¿Necesito una cuenta institucional?</summary><p>Puedes explorar el mapa y usar TalkBoard sin iniciar sesión. Para consultar tus datos en Yankay o eLearning, ingresa con tus credenciales en cada portal.</p></details>
         <details><summary>¿Qué puedo usar sin internet?</summary><p>Puedes usar los pictogramas de TalkBoard sin conexión. La lectura en voz alta requiere una voz instalada en el teléfono. Para consultar los portales académicos necesitas internet.</p></details>
-        <details><summary>¿Es una aplicación oficial de la ESPOCH?</summary><p>Geo Connect es un proyecto académico de estudiantes de Telemática de la Escuela Superior Politécnica de Chimborazo. La alerta funciona en modo de prueba y simula el envío.</p></details>
+        <details><summary>¿Es una aplicación oficial de la ESPOCH?</summary><p>Geo Connect es un proyecto académico de estudiantes de Telemática de la Escuela Superior Politécnica de Chimborazo. La alerta solo se dirige a tus contactos y no llama a servicios de emergencia. El estado de envío no confirma la recepción.</p></details>
         <details><summary>¿De dónde vienen los pictogramas?</summary><p>Los pictogramas de Sergio Palao proceden de <a href="https://arasaac.org/">ARASAAC</a>, son propiedad del Gobierno de Aragón y se usan bajo la licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p></details>
       </div>
     </section>
     <section id="descarga">
       <h2>Geo Connect para Android</h2>
-      <p>Versión de prueba 1.2.4 · Android 7.0 o posterior</p>
-      <a class="cta" href="https://github.com/camila236-code/geo_connect_espoch/releases/download/v1.2.4/geo-connect-espoch-v1.2.4.apk">Descargar APK v1.2.4 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg></a>
-      <a class="release" href="https://github.com/camila236-code/geo_connect_espoch/releases/tag/v1.2.4">Ver novedades de v1.2.4 en GitHub</a>
+      <p>Versión 1.2.5 · Android 7.0 o posterior</p>
+      <a class="cta" href="https://github.com/camila236-code/geo_connect_espoch/releases/download/v1.2.5/geo-connect-espoch-v1.2.5.apk">Descargar APK v1.2.5 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg></a>
+      <a class="release" href="https://github.com/camila236-code/geo_connect_espoch/releases/tag/v1.2.5">Ver novedades de v1.2.5 en GitHub</a>
     </section>
   </main>
   <footer><span>Geo Connect ESPOCH · Telemática, Riobamba</span><a href="#inicio">Volver arriba ↑</a></footer>

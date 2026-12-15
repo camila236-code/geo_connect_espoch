@@ -178,13 +178,17 @@ class _ContenidoTarjetaCuenta extends StatelessWidget {
 }
 
 enum SeccionCuenta {
-  perfil('Perfil', 'Correo institucional de prueba', Icons.badge_outlined),
+  perfil(
+    'Perfil',
+    'Sesión institucional de demostración',
+    Icons.badge_outlined,
+  ),
   carnet(
     'Carné ESPOCH',
     'Portal ESPOCH Pass y copia sin conexión',
     Icons.credit_card,
   ),
-  alerta('Alerta', 'Gesto y mensaje de emergencia', Icons.emergency_outlined),
+  alerta('Alerta', 'Contactos y aviso de emergencia', Icons.emergency_outlined),
   configuracion(
     'Configuración',
     'Apariencia, mapa de inicio y accesibilidad',

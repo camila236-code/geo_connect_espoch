@@ -20,6 +20,17 @@ class MainActivity : FlutterActivity() {
     private val carnet by lazy { AtomicFile(File(noBackupFilesDir, "carnet-espoch")) }
     private var importacion: MethodChannel.Result? = null
     private val solicitudCarnet = 8051
+    private val solicitudSms = 8052
+    private val sms by lazy { SmsEmergencia(applicationContext) }
+    private var permisoSms: MethodChannel.Result? = null
+
+    override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, grants: IntArray) {
+        super.onRequestPermissionsResult(code, permissions, grants)
+        if (code == solicitudSms) {
+            permisoSms?.success(sms.permitido())
+            permisoSms = null
+        }
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -28,6 +39,21 @@ class MainActivity : FlutterActivity() {
                 if (call.method == "confirmarPrueba") {
                     vibrarConfirmacion()
                     result.success(null)
+                } else if (call.method == "permisoSms") {
+                    if (sms.permitido() || permisoSms != null) {
+                        result.success(sms.permitido())
+                    } else {
+                        permisoSms = result
+                        try {
+                            requestPermissions(arrayOf(android.Manifest.permission.SEND_SMS), solicitudSms)
+                        } catch (_: Exception) {
+                            permisoSms = null
+                            result.success(false)
+                        }
+                    }
+                } else if (call.method == "enviarSms") {
+                    sms.enviar(call.argument<String>("numero").orEmpty(),
+                        call.argument<String>("texto").orEmpty(), result)
                 } else {
                     result.notImplemented()
                 }

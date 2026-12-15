@@ -10,7 +10,7 @@ Aplicación **Android** desarrollada en Flutter que reúne cinco módulos en una
 | **TalkBoard Connect** | Personas con dificultad para hablar (CAA) | Pictogramas + frase + voz sintetizada |
 | **Voz a texto** | Personas con dificultad motriz para escribir | Dictado en español, editable |
 | **GeoESPOCH** | Todos los usuarios (diseño universal) | Mapa del campus, rutas y **cómo llegar a un aula** dentro de un edificio |
-| **Alerta de prueba** | Todos | Pulsación configurable, cancelación por deslizamiento y doble vibración al soltar |
+| **Alerta** | Todos | Contactos de confianza, SMS opcional con ubicación y correo manual. Se cancela al soltar dentro de Cancelar. |
 | **Cuenta** | Todos | Sesión institucional simulada, ajustes de alerta y preferencias del mapa |
 
 ## Estado del proyecto
@@ -19,10 +19,11 @@ Entrega académica — **14 de diciembre de 2026**. Asignatura: Redes Inalámbri
 carrera de Telemática.
 
 - `dart analyze` sin observaciones.
-- `flutter test` en verde (75 pruebas).
+- `flutter test` en verde (89 pruebas).
 - APK debug probado en emulador Android API 34 (`GeoConnect_API_34`); capturas en [`docs/evidencia/`](docs/evidencia/) y registro en [`docs/qa.md`](docs/qa.md).
 - Cuenta permite simular el acceso institucional. Yankay y eLearning abren los portales oficiales dentro de la app.
-- El gesto de alerta funciona en modo de prueba. El envío real queda pendiente de un canal y un destinatario autorizados.
+- En **Cuenta → Alerta** se pueden guardar contactos y activar el envío real. Con permiso y servicio móvil Android intenta enviar SMS. Si falta el permiso, se requiere envío manual. El modo de prueba solo vibra. Queda pendiente validar la recepción en teléfonos físicos.
+- La versión 1.2.5 incorpora rutas locales de OpenStreetMap, cambios de B44 y carné a pantalla completa. Las conexiones a edificios son aproximadas. Para regenerar la vista web de trayectos ejecuta `node tools/exportar-rutas.mjs` antes de `node tools/preparar-web.mjs`.
 
 ## Requisitos
 
@@ -74,6 +75,7 @@ test/                       # pruebas de widget y de datos
 
 - `INTERNET`, `ACCESS_NETWORK_STATE`
 - `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` (mapa y alertas)
+- `SEND_SMS` (envío opcional a contactos de confianza)
 - `RECORD_AUDIO` (dictado y pictogramas con voz)
 - `POST_NOTIFICATIONS` (alertas FCM)
 
